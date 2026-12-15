@@ -2,42 +2,48 @@
 name: vibe-swe-kit
 description: >-
   End-to-end Software Engineering (SWE) specification and delivery workflow.
-  Use when a user starts with a raw software, app, or system idea and wants
-  the AI to critically review it, fill in missing SWE practices, produce a
-  comprehensive documentation suite (PRD, UX/HCI, system & data architecture,
-  ERDs & diagrams, domain logic & math, security & compliance, git & QA/testing
-  strategy, staging/CI/CD & app publishing, operations & maintenance), and
-  generate an actionable build roadmap before writing code.
+  Use when a user starts with a raw software, app, or system idea—or needs to
+  spec a major feature in an existing codebase—and wants the AI to critically
+  review it, fill in missing SWE practices, produce a comprehensive
+  documentation suite (PRD, UX/DX, system & data architecture, ERDs, domain
+  math, security & compliance, git & QA/testing strategy, CI/CD & publishing,
+  operations & maintenance), and generate an actionable build roadmap before
+  writing code. Do NOT use for single-file bug fixes, minor UI tweaks,
+  throwaway scripts, or isolated refactors where full SDLC documentation is
+  unnecessary.
 ---
 
 # Vibe SWE Kit
 
-Vibe SWE Kit turns a raw idea and user context into a complete, production-grade Software Engineering specification suite and build roadmap before code is written. It combines idea critique, gated SDLC documentation, visual diagrams, and rigorous execution planning.
+Vibe SWE Kit turns a raw idea (or brownfield feature scope) into a production-grade Software Engineering specification suite and build roadmap before code is written.
 
 ## Core Principles
 
-1. **Critique Before Coding**: Never jump straight from a vague prompt into application code. Review the idea, challenge weak assumptions, surface hidden edge cases, and fill in missing real-world SWE practices.
-2. **Tailor Rigor to Project Tier**: Scale documentation depth to the project's real risk and team size instead of generating pointless boilerplate.
-3. **Living Specs in `docs/swe/`**: Write structured Markdown documents with valid Mermaid diagrams under `docs/swe/` in the workspace (or the user's target project directory).
-4. **No Silent `TBD`s**: Every unresolved decision must appear in an explicit **Open Questions & Assumptions** table with a recommended default.
-5. **Progressive Disclosure**: Read **only** the reference guide for the active phase below rather than loading every reference file at once.
+1. **Critique Before Coding**: Review the idea, challenge weak assumptions, surface hidden edge cases, and fill in missing real-world SWE practices before writing application code.
+2. **Tailor Rigor to Project Tier**: Scale depth to real risk and team size. **Tier 1** uses a lean 3-file layout rather than 10 boilerplate files.
+3. **Living Specs in `docs/swe/`**: Write structured Markdown with valid Mermaid diagrams under `docs/swe/` in the workspace (or target project directory).
+4. **No Silent `TBD`s**: Every phase doc must include `## Open Questions & Assumptions` (or `None`) recording unresolved decisions with globally unique `OQ-01`, `OQ-02`, ... IDs and recommended defaults, audited in Phase 6.
+5. **Progressive Disclosure**: Read **only** the reference guide for the active phase (plus optional add-ons when applicable) rather than loading every reference file at once.
+6. **Context Hygiene & Re-Read Grounding**: Before starting a phase (or resuming in a new session), re-read existing `docs/swe/` specs—and existing codebase files on brownfield repos—as the source of truth rather than relying on memory. Prefer concrete tables, schemas, and numbers over generic textbook prose.
 
 ---
 
-## Step 0: Intake, Critique & Tier Classification
+## Step 0: Intake, Discovery, Critique & Classification
 
-Before generating documents, inspect the user's idea and context:
-
-1. **Initial Review & Clarifying Questions**:
-   - Identify gaps across target users, platforms (web, iOS, Android, API, desktop), scale, constraints (budget, timeline, solo vs. team), and compliance needs.
-   - Ask **3–6 concise, high-leverage clarifying questions**. If the user explicitly asks for a one-shot blueprint without questions, proceed using clearly labeled assumptions.
-2. **Classify Project Tier** (confirm with the user):
-   - **Tier 1 — Solo MVP / Prototype**: Lean charter & PRD, core user flows, single-service architecture + ERD, essential auth/security, unit + smoke tests, single staging + deploy pipeline, compact roadmap.
-   - **Tier 2 — Production Web / Mobile App**: Full 7-phase spec suite, UX/HCI + accessibility + edge states, API contracts + migrations + caching, full testing pyramid (unit, integration/API, Web/Mobile E2E, regression/smoke), isolated staging/UAT testing grounds, CI/CD + web/`.apk`/`.aab`/`.ipa` publishing, observability & maintenance plan.
-   - **Tier 3 — Enterprise / High-Scale / Regulated**: Everything in Tier 2 plus formal SLA/SLO/SLI budgets, FinOps modeling, STRIDE threat model, GDPR/CCPA/PCI/HIPAA/SOC 2 controls, multi-region IaC, DR (`RPO`/`RTO`), contract/load/security/chaos testing, formal ADRs & on-call runbooks.
-3. **Select Execution Mode**:
-   - **Gated Mode (Default)**: Complete one phase, present a concise summary + open questions, and wait for user approval before advancing.
-   - **Full Blueprint Mode**: Draft all `docs/swe/` documents in phase order, run the cross-document consistency audit, and present the full suite for review.
+1. **Codebase & Existing-Spec Discovery**: Inspect the workspace for existing code and `docs/swe/` files first.
+   - If `docs/swe/` exists: offer to resume from the next incomplete phase or run **Delta / RFC Mode** (`docs/swe/rfcs/RFC-NNN-<slug>.md` + targeted updates to affected specs).
+   - If existing code is present (**Brownfield**): inspect manifests, schemas, routes, CI/CD, and infra first; separate *as-is baseline* from *proposed changes*.
+2. **Initial Critique & Clarifying Questions**:
+   - Give a concise initial critique in chat (red flags, weak assumptions, hidden complexity across Web, iOS, Android, Desktop, API, CLI/SDK, Browser Extension, and AI/LLM) and ask **3–6 high-leverage questions** (or proceed using labeled assumptions if the user requests a one-shot blueprint).
+   - Phase 0 permanently records the finalized critique inside `00-project-charter-and-prd.md` (or `00-prd-and-flows.md` for Tier 1).
+3. **Classify Project Tier** (confirm with the user):
+   - **Tier 1 — Solo MVP / Prototype**: Lean 3-file layout (`00-prd-and-flows.md`, `01-architecture-and-security.md`, `02-roadmap-and-ops.md`) covering core charter/PRD, flows, single-service architecture + ERD, essential security, unit + smoke tests, and compact roadmap.
+   - **Tier 2 — Production App**: Full 7-phase suite (`docs/swe/00`–`09`, `adrs/`, `runbooks/`), UX/DX + a11y + edge states, concrete P0 API schemas + migrations + caching, full testing pyramid, isolated staging/UAT, CI/CD + platform publishing, observability & maintenance plan.
+   - **Tier 3 — Enterprise / High-Scale / Regulated**: Everything in Tier 2 plus formal SLA/SLO error budgets, FinOps, STRIDE, compliance (GDPR/CCPA/PCI/HIPAA/SOC 2), multi-region IaC, DR (`RPO`/`RTO`), contract/load/security/chaos testing, ADRs & runbooks.
+4. **Select Execution Mode**:
+   - **Gated Mode (Default)**: Complete one phase, present summary + open questions, and wait for user approval before advancing.
+   - **Full Blueprint Mode**: Draft phase-by-phase in order, re-reading prior `docs/swe/` files before each phase and during Phase 6's audit to prevent drift or filler.
+   - **Scoped / Delta Mode**: Run only user-requested phases (e.g., Phases 0 & 2) or author an incremental `docs/swe/rfcs/RFC-NNN-<slug>.md`.
 
 ---
 
@@ -45,40 +51,46 @@ Before generating documents, inspect the user's idea and context:
 
 | Artifact Path | Purpose | Source Phase |
 | :--- | :--- | :--- |
-| `docs/swe/00-project-charter-and-prd.md` | Reviewed idea, goals, non-goals, PRD, NFRs, FinOps, risks | Phase 0 |
-| `docs/swe/01-ux-hci-and-design.md` | HCI heuristics, user journeys, wireframes, UI system, a11y, i18n | Phase 1 |
-| `docs/swe/02-system-and-data-architecture.md` | C4 diagrams, stack, networking, APIs, data pipelines, ERD, migrations | Phase 2 |
+| `docs/swe/00-project-charter-and-prd.md` | Idea critique, goals, non-goals, PRD, NFRs, FinOps, risks | Phase 0 |
+| `docs/swe/01-ux-hci-and-design.md` | HCI heuristics, journeys, wireframes/DX, UI system, a11y, i18n | Phase 1 |
+| `docs/swe/02-system-and-data-architecture.md` | C4 diagrams, stack, networking, API schemas, data, ERD, migrations | Phase 2 |
 | `docs/swe/03-domain-logic-and-math.md` | Business rules, state machines, discrete math, algorithms & models | Phase 2 |
 | `docs/swe/adrs/ADR-NNN-<slug>.md` | Architecture Decision Records for key trade-offs | Phase 2+ |
-| `docs/swe/04-security-privacy-and-compliance.md` | STRIDE threat model, IAM, OWASP controls, secrets, privacy/legal | Phase 3 |
+| `docs/swe/04-security-privacy-and-compliance.md` | STRIDE, IAM, multi-tenancy, OWASP, secrets, CI/CD & privacy/legal | Phase 3 |
 | `docs/swe/05-engineering-and-git-workflow.md` | Repo layout, Git branching/PR rules, local DX, linting/standards | Phase 4 |
-| `docs/swe/06-qa-and-testing-strategy.md` | Manual QA, unit, API, Web/Mobile E2E, load, security & test data | Phase 4 |
-| `docs/swe/07-environments-cicd-and-release.md` | Dev/staging/UAT testing grounds, CI/CD, zero-downtime, web/APK/IPA | Phase 5 |
+| `docs/swe/06-qa-and-testing-strategy.md` | Manual QA, unit/property, API, Web/Mobile E2E, evals, load & test data | Phase 4 |
+| `docs/swe/07-environments-cicd-and-release.md` | Dev/staging/UAT testing grounds, CI/CD, rollouts, multi-platform release | Phase 5 |
 | `docs/swe/08-operations-maintenance-and-evolution.md` | Observability, alerts, runbooks, DR, maintenance, user guides | Phase 5 |
+| `docs/swe/runbooks/<alert-or-scenario>.md` | Operational triage & recovery playbooks (Tier 2/3) | Phase 5 |
 | `docs/swe/09-implementation-roadmap.md` | Consistency audit, milestones, vertical slices, atomic build tasks | Phase 6 |
+| `docs/swe/rfcs/RFC-NNN-<slug>.md` | Incremental brownfield / post-launch feature specs | Delta Mode |
+| `AGENTS.md` *(repo root, optional/approved)* | Compact coding-agent handoff pointing to `docs/swe/` & rules | Phase 6 |
+
+> **Tier 1 Lean 3-File Layout**: Combine Phases 0–1 into `docs/swe/00-prd-and-flows.md`, Phases 2–3 into `docs/swe/01-architecture-and-security.md`, and Phases 4–6 into `docs/swe/02-roadmap-and-ops.md` (with `adrs/` only if needed).
 
 ---
 
 ## Phase Routing & Execution Flow
 
-Execute phases in order. Load **only** the reference guide for the phase you are currently executing:
+Execute phases in order. Load **only** the reference guide for the active phase:
 
 | Phase | Focus | Reference Guide | Outputs Written |
 | :--- | :--- | :--- | :--- |
 | **Phase 0** | Idea Review, Discovery & PRD | [Phase 0: Discovery & PRD](./references/phase-0-discovery-and-prd.md) | `00-project-charter-and-prd.md` |
-| **Phase 1** | UX, HCI & Design | [Phase 1: UX, HCI & Design](./references/phase-1-ux-hci-and-design.md) | `01-ux-hci-and-design.md` |
-| **Phase 2** | Architecture, Data, Networks & Math | [Phase 2: Architecture, Data & Math](./references/phase-2-architecture-data-and-math.md) | `02-system-and-data-architecture.md`, `03-domain-logic-and-math.md`, `adrs/` |
+| **Phase 1** | UX, HCI, Design & Headless DX | [Phase 1: UX, HCI & Design](./references/phase-1-ux-hci-and-design.md) | `01-ux-hci-and-design.md` |
+| **Phase 2** | Architecture, Data, Networks & Math | [Phase 2: Architecture, Data & Math](./references/phase-2-architecture-data-and-math.md) | `02-*`, `03-*`, `adrs/` |
 | **Phase 3** | Cybersecurity, Privacy & Compliance | [Phase 3: Security & Compliance](./references/phase-3-security-and-compliance.md) | `04-security-privacy-and-compliance.md` |
-| **Phase 4** | Engineering Workflow, Git & QA/Testing | [Phase 4: Engineering & QA](./references/phase-4-engineering-and-qa.md) | `05-engineering-and-git-workflow.md`, `06-qa-and-testing-strategy.md` |
-| **Phase 5** | Testing Grounds, CI/CD, Publishing & Ops | [Phase 5: CI/CD, Release & Ops](./references/phase-5-cicd-release-and-ops.md) | `07-environments-cicd-and-release.md`, `08-operations-maintenance-and-evolution.md` |
-| **Phase 6** | Consistency Audit, Roadmap & Build Handoff | [Phase 6: Roadmap & Build Handoff](./references/phase-6-roadmap-and-build-handoff.md) | `09-implementation-roadmap.md` |
-| **Templates** | Reusable ADRs, Runbooks, Postmortems, Checklists | [Templates Index](./references/templates-index.md) | Used across Phases 2–6 |
+| **Phase 4** | Engineering Workflow, Git & QA/Testing | [Phase 4: Engineering & QA](./references/phase-4-engineering-and-qa.md) | `05-*`, `06-*` |
+| **Phase 5** | Testing Grounds, CI/CD, Publishing & Ops | [Phase 5: CI/CD, Release & Ops](./references/phase-5-cicd-release-and-ops.md) | `07-*`, `08-*`, `runbooks/` |
+| **Phase 6** | Consistency Audit, Roadmap & Build Handoff | [Phase 6: Roadmap & Build Handoff](./references/phase-6-roadmap-and-build-handoff.md) | `09-*`, `AGENTS.md` (handoff) |
+| **Templates** | Reusable ADRs, Runbooks, Postmortems, RFCs | [Templates Index](./references/templates-index.md) | Used across Phases 2–6 & Delta |
+| **AI/LLM Add-On** | *(Optional)* LLMs, RAG, Evals & Guardrails | [AI/LLM Add-On](./references/addon-ai-llm-systems.md) | Augments Phases 2–5 when in scope |
 
 ---
 
 ## Universal Quality Rules
 
-1. **Valid Mermaid Diagrams**: Use only `flowchart`, `sequenceDiagram`, `erDiagram`, `stateDiagram-v2`, or `classDiagram`. Quote labels containing parentheses, brackets, colons, or slashes (e.g., `A["API Gateway (HTTPS)"]`).
-2. **Explicit Applicability**: If a section does not apply (e.g., `.apk`/`.ipa` mobile builds for a web-only app, or advanced math for simple CRUD), keep a one-line `N/A — <reason>` note rather than silently omitting it.
-3. **Traceability**: Reference Requirement IDs (`FR-01`, `NFR-01`), ADR IDs (`ADR-001`), and Risk IDs (`RSK-01`) across documents so tests, security controls, and roadmap tasks trace back to requirements.
-4. **Consistency Before Code**: Never begin application implementation until Phase 6's cross-document consistency audit passes with zero unresolved blockers.
+1. **Valid Mermaid Diagrams**: Use only `flowchart`, `sequenceDiagram`, `erDiagram`, `stateDiagram-v2`, or `classDiagram`. Quote `flowchart` labels with `()[]{}:/` (e.g., `A["API Gateway (HTTPS)"]`) and group >12 nodes with `subgraph`. In `erDiagram`, use single-token attribute types without spaces or parentheses (`varchar`, `uuid`, not `varchar(255)`). In `sequenceDiagram`, avoid unquoted colons or semicolons in message text.
+2. **Explicit Applicability**: In Tier 2/3, keep a one-line `N/A — <reason>` note for unused subsections; in Tier 1, use the Lean 3-File Layout instead of padding 10 files.
+3. **Canonical Traceability IDs**: Standardize `FR-01`, `NFR-01`, `RSK-01`, `OQ-01`, `SCR-01`, `API-01`, `ADR-001`, `RFC-001`, and `T-01` across all documents.
+4. **Consistency Before Code (with Explicit Override)**: Never begin implementation until Phase 6's cross-document audit passes with zero unresolved blockers, unless the user explicitly selects Scoped Mode or waives remaining phases (record skipped phases as accepted risks).

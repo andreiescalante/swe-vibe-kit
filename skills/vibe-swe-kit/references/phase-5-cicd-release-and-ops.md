@@ -1,8 +1,9 @@
 # Phase 5: Testing Grounds, CI/CD, Publishing & Production Operations
 
 **Output files:**
-- `docs/swe/07-environments-cicd-and-release.md`
-- `docs/swe/08-operations-maintenance-and-evolution.md`
+- `docs/swe/07-environments-cicd-and-release.md` *(Tier 1 Lean Layout: `docs/swe/02-roadmap-and-ops.md`)*
+- `docs/swe/08-operations-maintenance-and-evolution.md` *(Tier 1: concise ops section inside `02-roadmap-and-ops.md`)*
+- `docs/swe/runbooks/<alert-or-scenario>.md` *(Tier 2/3, using runbook template in `./templates-index.md`)*
 
 ---
 
@@ -28,8 +29,8 @@ Include explicit rules for **environment parity** (same runtime, DB engine, cont
 
 ### 3. CI/CD Pipeline Architecture
 Provide a Mermaid `flowchart LR` for the full pipeline:
-1. **Commit / PR**: Lint → Typecheck → Unit Tests → SAST & Secret Scan → Build & Container/Bundle Check.
-2. **Merge to `main` / Release Candidate**: Integration & API Tests → Build Immutable Artifact → SCA/Image Scan → Deploy to **Staging Testing Ground** → Automated Smoke + E2E (`Playwright`/`Appium`/etc.) + Accessibility checks.
+1. **Commit / PR**: Lint → Typecheck → Unit/Property Tests → SAST & Secret Scan → Build & Container/Bundle Check.
+2. **Merge to `main` / Release Candidate**: Integration, API & Isolation Tests → Build Immutable Artifact → SCA/Image Scan → Deploy to **Staging Testing Ground** → Automated Smoke + E2E + Accessibility (+ LLM Evals if applicable).
 3. **Promotion Gate**: Manual approval (or automated canary metrics) → Pre-deploy DB migration check → Deploy to **Production** → Production Smoke Test → Notify & Monitor.
 
 ### 4. Deployment, Downtime Management & Rollbacks
@@ -52,10 +53,21 @@ Provide a Mermaid `flowchart LR` for the full pipeline:
   - Build signed **`.ipa`** via Xcode Cloud / Fastlane / EAS; manage distribution certificates & provisioning profiles (`match` or cloud-managed).
   - Distribution flow: **TestFlight Internal → TestFlight External Beta → App Store Review → Phased Release**.
   - App Store Connect checklist: Privacy Manifest (`PrivacyInfo.xcprivacy`), App Privacy nutrition labels, screenshots, review demo credentials, export compliance.
+- **Mobile Store Policy & Monetization Traps** *(if Android/iOS in scope)*:
+  - Digital goods/subscriptions must comply with Apple StoreKit / Google Play Billing IAP rules (or approved external-purchase entitlements).
+  - Apps offering account creation **must** provide in-app self-service account deletion (mandatory for App Store approval).
 - **Versioning & Mobile Update Governance**:
   - **Semantic Versioning (`MAJOR.MINOR.PATCH`)** + monotonically increasing build numbers (`versionCode` / `CFBundleVersion`).
   - OTA updates (for React Native/Expo/Capacitor where store rules allow—JS/assets only, never native binary changes).
-  - **Minimum Supported Version / Force-Update Gate**: Remote config check that prompts or forces upgrade when an old app build has a critical security fix or breaking API change.
+  - **Minimum Supported Version / Force-Update Gate**: Remote config check prompting or forcing upgrade when an old build has a critical security fix or breaking API change.
+- **Desktop Applications** *(if desktop in scope, else `N/A`)*:
+  - **macOS**: Signed `.app`/`.dmg`/`.pkg` with Apple Developer ID + **notarization** (`notarytool`) + hardened runtime.
+  - **Windows**: Authenticode EV/OV or Azure Trusted Signing for `.exe`/`.msi`/`MSIX` to avoid SmartScreen warnings.
+  - **Linux**: `AppImage` / `Flatpak` / `.deb` / `.rpm` checksums; signed auto-update channels (Electron/Tauri/Sparkle).
+- **CLI, SDK & Package Registries** *(if library/CLI/API SDK in scope, else `N/A`)*:
+  - Automated tag-triggered publishing to npm / PyPI / crates.io / container registries with **OIDC Trusted Publishing**, build provenance/attestations, and strict SemVer compatibility checks.
+- **Browser Extensions** *(if extension in scope, else `N/A`)*:
+  - Manifest V3 minimal host permissions + justification notes, CSP compliance (no remote code execution), Chrome Web Store / Firefox AMO review & staged rollout.
 
 ---
 
@@ -63,13 +75,13 @@ Provide a Mermaid `flowchart LR` for the full pipeline:
 
 ### 1. Observability (Logs, Metrics, Traces)
 - **Structured Logging**: JSON logs with `timestamp`, `level`, `requestId`, `userId` (never log PII/secrets/tokens).
-- **Metrics & Dashboards**: RED metrics (Rate, Errors, Duration) + USE metrics (Utilization, Saturation, Errors) + business KPIs.
-- **Distributed Tracing & Error Tracking**: OpenTelemetry trace propagation across client → API → worker/DB; Sentry/Crashlytics for frontend & mobile crash symbolication.
+- **Metrics & Dashboards**: RED metrics (Rate, Errors, Duration) + USE metrics (Utilization, Saturation, Errors) + business KPIs (and LLM token/TTFT metrics if applicable).
+- **Distributed Tracing & Error Tracking**: OpenTelemetry trace propagation across client → API → worker/DB; Sentry/Crashlytics for frontend & mobile/desktop crash symbolication.
 
 ### 2. Alerting, Runbooks & Incident Management
 - Actionable alerts tied to SLO burn rate or critical failures (avoid alert fatigue).
-- Link every critical alert to an **Operational Runbook** (use template in `./templates-index.md`).
-- **Incident Severity Levels (`SEV-1` to `SEV-4`)**, escalation paths, public **Status Page** communication cadence during downtime, and **Blameless Postmortems** within 48 hours of `SEV-1`/`SEV-2`.
+- Link every critical alert to an **Operational Runbook** under `docs/swe/runbooks/<alert-or-scenario>.md` (use template in `./templates-index.md`).
+- **Incident Severity Levels (`SEV-1` to `SEV-4`)**, escalation paths, public **Status Page** communication cadence during downtime, and **Blameless Postmortems** (`docs/swe/postmortems/`) within 48 hours of `SEV-1`/`SEV-2`.
 
 ### 3. Backup, Restore Drills & Disaster Recovery (DR)
 - Define concrete targets: **RPO** (max acceptable data loss, e.g., <= 5 min / 1 hr) and **RTO** (max acceptable recovery time, e.g., <= 30 min / 4 hr).
@@ -92,14 +104,17 @@ Provide a Mermaid `flowchart LR` for the full pipeline:
 
 ---
 
+## Open Questions & Assumptions
+- Log unresolved release/ops decisions using `OQ-*` IDs (`OQ-ID | Question / Assumption | Impacted Area | Recommended Default | Owner | Status`), or `None`.
+
 ## Tier Tailoring & Exit Checklist
 
-- **Tier 1**: Local + Staging + Prod, automated CI/CD deploy, basic health checks & error tracking (Sentry), automated DB backups, simple release checklist.
-- **Tier 2**: Full testing grounds (PR preview, Dev, Staging, UAT/TestFlight/Play tracks), zero-downtime rollouts, `.apk`/`.aab`/`.ipa`/Web release specs, observability + runbooks + restore drills.
+- **Tier 1**: Local + Staging + Prod, automated CI/CD deploy, basic health checks & error tracking (Sentry), automated DB backups, simple release checklist (in `02-roadmap-and-ops.md`).
+- **Tier 2**: Full testing grounds (PR preview, Dev, Staging, UAT/TestFlight/Play tracks), zero-downtime rollouts, platform release specs, observability + `runbooks/` + restore drills.
 - **Tier 3**: Multi-region DR (`RPO`/`RTO`), canary automation, SLO burn-rate paging, formal incident command, quarterly game-day/chaos & restore drills.
 
 **Phase 5 Exit Checklist:**
 - [ ] Every update passes through an isolated Staging / QA testing ground before reaching users.
 - [ ] Rollout, downtime communication, and rollback procedures are documented and compatible with DB migrations.
-- [ ] All target platforms (Web, Android `.apk`/`.aab`, iOS `.ipa`) have concrete build, signing, and store/web publishing steps.
-- [ ] Observability, RPO/RTO backups, runbooks, and maintenance cadences are defined.
+- [ ] All target platforms (Web, Android, iOS, Desktop, CLI/SDK, Browser Extension) have concrete build, signing, policy, and publishing steps.
+- [ ] Observability, RPO/RTO backups, `runbooks/`, maintenance cadences, and `OQ-*` items are defined.
