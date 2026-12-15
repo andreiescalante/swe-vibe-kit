@@ -1,0 +1,19 @@
+# OS & Editor files
+.DS_Store
+Thumbs.db
+Desktop.ini
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Logs & Temp
+*.log
+tmp/
+.env
+.env.*
+!.env.example
+
+# Node / Dependencies
+node_modules/
+skills-lock.json
