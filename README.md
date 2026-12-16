@@ -76,17 +76,38 @@ Copy `skills/swe-vibe-kit/` into your tool's skills directory (for example `.cla
 
 ---
 
-## Quick Usage Example
+## How to Use It (No Memorization Needed)
 
-In a new or existing project, prompt your AI agent:
+You **do not** need to memorize any phases, tiers, file names, or engineering jargon. Just mention **SWE Vibe Kit** in plain English and describe what you want to build or fix. The skill automatically inspects your folder, figures out whether you're starting fresh or updating an existing app, loads only the right engineering guides behind the scenes, and saves your progress so you can stop and resume anytime.
 
-> "Use **SWE Vibe Kit** on this idea: I want to build a multi-tenant appointment & inventory web + mobile app for local clinics. Start in Gated Mode."
+### Copy-and-Paste Prompts
 
-Or for an existing codebase:
+Pick whichever fits what you're doing today:
 
-> "Use **SWE Vibe Kit** in Brownfield / Delta RFC mode to spec adding AI-powered triage notes with RAG over clinic protocols."
+- **Starting a brand-new app (even if you don't know which tech stack to pick):**
+  > "Use **SWE Vibe Kit** on this idea: I want to build a booking and inventory app for local clinics where customers book online and staff manage supplies. Pick a simple, reliable stack for me and walk me through it step by step."
+- **Adding a feature to an existing app:**
+  > "Use **SWE Vibe Kit** on this existing project to plan and add AI-assisted triage notes grounded in each clinic's own protocol documents."
+- **Fixing or polishing an app you already vibe-coded:**
+  > "Use **SWE Vibe Kit** to review this existing app for generic UI design, missing mobile polish, database issues, and security holes before we launch."
+- **Picking up later in a fresh chat:**
+  > "Resume **SWE Vibe Kit** where we left off."
 
-The agent will load `SKILL.md`, inspect any existing code/`docs/swe/`, review your scope critically, confirm your Project Tier, and walk you through each phase before writing application code.
+### What a Real Session Looks Like
+
+1. **You share your rough idea → The agent challenges weak spots first:** Instead of rushing into buggy code, the agent points out missing details (like logins, permissions, edge cases, or mobile app store rules), recommends a project size (**Tier 1**, **2**, or **3**), and asks **3–6 quick plain-English questions**.
+2. **You answer naturally → It writes the first plan:** Answer what you know (and say *"you decide"* on anything you're unsure about). The agent drafts the plan into `docs/swe/`, gives you a short readable summary, and waits for your okay before moving on.
+3. **You steer with simple feedback:** Reply *"looks good, continue"* or *"change X and skip Y"*. Behind the scenes, the agent walks through screen design (avoiding generic AI-looking UI), database & API structure, security checks, testing, and deployment—one step at a time.
+4. **Automatic sanity check + Human Setup Checklist:** Before any app code is written, the agent double-checks that all plans match (`validate_docs.py`) and gives you a plain-English **Human Setup Checklist** showing which accounts to create (e.g., database, hosting, payments, Apple/Google developer accounts) and **where to paste your API keys locally** (never paste passwords or API keys into chat).
+5. **Build one working piece at a time:** Once you approve the roadmap, the agent builds and tests one thin vertical slice at a time (saving checkpoints in `docs/swe/STATUS.md`). If it gets stuck on the same error twice, it stops and asks you instead of spinning in circles and breaking other files.
+
+### Plain-English Mini Glossary
+
+- **Tier 1 / 2 / 3:** How much paperwork to write—**Tier 1** is a lean 3-file plan for solo prototypes and student capstones; **Tier 2** is for real launched apps; **Tier 3** adds enterprise/regulated compliance.
+- **Gated Mode *(Default)*:** Pause after each step so you can review and steer before the agent moves forward (or ask for **Full Blueprint Mode** if you want all planning docs drafted in one go).
+- **Delta / RFC Mode:** A targeted mini-spec (`docs/swe/rfcs/`) for adding a feature to an already-built project without rewriting everything.
+- **`docs/swe/STATUS.md`:** A lightweight bookmark file that remembers your project tier, progress, and decisions across chat sessions.
+- **Vertical Slice:** Building one complete working feature end-to-end (button + server logic + database + test) instead of half-finished pages that don't connect.
 
 ---
 
