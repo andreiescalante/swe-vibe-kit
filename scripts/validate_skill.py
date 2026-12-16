@@ -122,7 +122,7 @@ def check_markdown_file(path: Path, errors: list[str]) -> set[Path]:
 
 
 def self_test_docs_validator(errors: list[str]) -> None:
-    """Smoke-test validate_docs.py against valid and intentionally broken fixtures."""
+    """Smoke-test validate_docs.py against comprehensive valid and broken fixtures."""
     if not DOCS_VALIDATOR.exists():
         errors.append("Missing skill script: skills/swe-vibe-kit/scripts/validate_docs.py")
         return
@@ -131,18 +131,39 @@ def self_test_docs_validator(errors: list[str]) -> None:
         tmp_path = Path(tmp)
 
         valid_dir = tmp_path / "valid"
-        valid_dir.mkdir()
-        (valid_dir / "00-prd.md").write_text(
-            "# PRD\n\n| ID | Title |\n| :--- | :--- |\n| FR-01 | Login |\n\n"
-            "## Open Questions & Assumptions\n\n| ID | Q | Area | Default | Owner | Status |\n"
+        (valid_dir / "adrs").mkdir(parents=True)
+        (valid_dir / "rfcs").mkdir(parents=True)
+        (valid_dir / "adrs" / "ADR-001-postgres.md").write_text(
+            "# ADR-001: Use PostgreSQL\n\n- **Status:** Accepted\n- **Linked Requirements:** FR-01\n",
+            encoding="utf-8",
+        )
+        (valid_dir / "rfcs" / "RFC-001-triage.md").write_text(
+            "# RFC-001: AI Triage\n\n- **Status:** Approved\n- **Linked Specs:** FR-01, API-01, ADR-001\n",
+            encoding="utf-8",
+        )
+        (valid_dir / "00-project-charter-and-prd.md").write_text(
+            "# PRD\n\nUses RFC-9457 error responses.\n\n"
+            "| ID | Title |\n| :--- | :--- |\n| FR-01 | Login |\n\n"
+            "## Open Questions & Assumptions\n\n### Backend\n\nPending vendor TBD.\n\n"
+            "| ID | Q | Area | Default | Owner | Status |\n"
             "| :--- | :--- | :--- | :--- | :--- | :--- |\n"
             "| OQ-01 | Region? | Infra | us-east-1 | Lead | Open |\n",
             encoding="utf-8",
         )
-        (valid_dir / "02-arch.md").write_text(
-            "# Arch\n\n| API-ID | Path |\n| :--- | :--- |\n| API-01 | POST /login (FR-01) |\n\n"
+        (valid_dir / "02-system-and-data-architecture.md").write_text(
+            "# Arch\n\nSee [ADR-001](adrs/ADR-001-postgres.md).\n\n"
+            "| API-ID | Path |\n| :--- | :--- |\n| API-01 | POST /login (FR-01) |\n\n"
+            "```mermaid\nflowchart TB\n  API[\"Gateway (HTTPS)\"] --> DB[(Postgres)]\n```\n\n"
             "```mermaid\nsequenceDiagram\n  Client->>API: Login#59; token\n```\n\n"
             "```mermaid\nerDiagram\n  USER {\n    uuid id PK\n    varchar(255) email\n  }\n```\n",
+            encoding="utf-8",
+        )
+        (valid_dir / "06-qa-and-testing-strategy.md").write_text(
+            "# QA\n\n| Linked FR | Test |\n| :--- | :--- |\n| FR-01 | Unit + API login test (RFC-001) |\n",
+            encoding="utf-8",
+        )
+        (valid_dir / "STATUS.md").write_text(
+            "# Status\n\n- `OQ-01`: us-east-1\n",
             encoding="utf-8",
         )
         res_ok = subprocess.run(
@@ -155,13 +176,17 @@ def self_test_docs_validator(errors: list[str]) -> None:
 
         broken_dir = tmp_path / "broken"
         broken_dir.mkdir()
-        (broken_dir / "00-prd.md").write_text(
+        (broken_dir / "00-project-charter-and-prd.md").write_text(
             "# PRD\n\n| ID | Title |\n| :--- | :--- |\n| FR-01 | One |\n| FR-01 | Dup |\n\n"
-            "Pending TBD item.\n",
+            "Pending TBD item.\n\n"
+            "## Open Questions & Assumptions\n\n| ID | Q | Area | Default | Owner | Status |\n"
+            "| :--- | :--- | :--- | :--- | :--- | :--- |\n"
+            "| OQ-02 | Billing? | FinOps | Stripe | PM | Blocker |\n",
             encoding="utf-8",
         )
-        (broken_dir / "02-arch.md").write_text(
+        (broken_dir / "02-system-and-data-architecture.md").write_text(
             "Links to API-99.\n\n"
+            "```mermaid\nflowchart LR\n  A(API (HTTPS)) --> B\n  A[[[ -->\n```\n\n"
             "```mermaid\nsequenceDiagram\n  Client->>API: one; two\n```\n\n"
             "```mermaid\nerDiagram\n  USER {\n    double precision amount\n  }\n```\n",
             encoding="utf-8",
@@ -174,7 +199,16 @@ def self_test_docs_validator(errors: list[str]) -> None:
         if res_bad.returncode == 0:
             errors.append("validate_docs.py self-test unexpectedly passed on broken fixture.")
         else:
-            for expected in ("Duplicate definition for FR-01", "Dangling reference to undefined API-99", "raw ';'", "multi-word attribute", "unresolved TBD"):
+            for expected in (
+                "Duplicate definition for FR-01",
+                "Dangling reference to undefined API-99",
+                "OQ-02 is marked 'Blocker'",
+                "unquoted special character in flowchart label",
+                "unclosed bracket in flowchart",
+                "raw ';'",
+                "multi-word attribute",
+                "unresolved TBD",
+            ):
                 if expected not in res_bad.stderr:
                     errors.append(f"validate_docs.py self-test missed '{expected}' in broken fixture.")
 

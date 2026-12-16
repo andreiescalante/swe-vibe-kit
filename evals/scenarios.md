@@ -2,6 +2,8 @@
 
 Use these benchmark prompts to verify that skill edits actually improve agent behavior across all target user personas without bloating context or breaking spec validation.
 
+> **Recording Results**: When modifying workflow instructions, run at least **Scenarios 2 and 3** manually against a sample workspace, run `validate_docs.py` on the generated `docs/swe/`, and record pass/fail notes in your PR description.
+
 ---
 
 ## Scenario 1: Tier 2 Greenfield Web + Mobile SaaS (Group of Devs)

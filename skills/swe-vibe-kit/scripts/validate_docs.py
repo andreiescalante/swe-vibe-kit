@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Deterministic validator for generated SWE Vibe Kit `docs/swe/` spec suites."""
+"""Deterministic linter & ID/link validator for generated `docs/swe/` spec suites."""
 
 from __future__ import annotations
 
@@ -15,15 +15,145 @@ ALLOWED_MERMAID_TYPES = (
     "classDiagram",
 )
 
-CANONICAL_ID_RE = re.compile(r"\b((?:FR|NFR|RSK|OQ|SCR|API|ADR|RFC|T)-\d+)\b")
-TABLE_DEF_RE = re.compile(r"^\|\s*(?:\*\*)?((?:FR|NFR|RSK|OQ|SCR|API|ADR|RFC|T)-\d+)\b(?:\*\*)?\s*\|")
-HEADING_OR_BULLET_DEF_RE = re.compile(
-    r"^(?:#{1,6}\s+|[-*]\s+\*\*)((?:FR|NFR|RSK|OQ|SCR|API|ADR|RFC|T)-\d+)\b"
+CANONICAL_ID_RE = re.compile(r"\b((?:FR|NFR|RSK|OQ|SCR|API|T)-\d+|(?:ADR|RFC)-\d{3})\b")
+TABLE_DEF_RE = re.compile(
+    r"^\|\s*(?:\*\*)?((?:FR|NFR|RSK|OQ|SCR|API|T)-\d+|(?:ADR|RFC)-\d{3})\b(?:\*\*)?\s*\|"
 )
-FILE_ID_RE = re.compile(r"^((?:ADR|RFC)-\d+)\b")
+HEADING_OR_BULLET_DEF_RE = re.compile(
+    r"^(?:#{1,6}\s+|[-*]\s+\*\*)((?:FR|NFR|RSK|OQ|SCR|API|T)-\d+|(?:ADR|RFC)-\d{3})\b"
+)
+FILE_ID_RE = re.compile(r"^((?:ADR|RFC)-\d{3})\b")
 LINK_RE = re.compile(r"(?<!!)\[[^\]]+\]\(([^)]+)\)")
 TBD_RE = re.compile(r"\b(TBD|TODO)\b")
 ER_KEY_TOKENS = {"PK", "FK", "UK"}
+
+SHAPE_WRAPPERS = (
+    ("(((", ")))"),
+    ("[(", ")]"),
+    ("([", "])"),
+    ("[[", "]]"),
+    ("((", "))"),
+    ("{{", "}}"),
+    ("[/", "/]"),
+    ("[\\", "\\]"),
+    ("[/", "\\]"),
+    ("[\\", "/]"),
+    ("[", "]"),
+    ("(", ")"),
+    ("{", "}"),
+)
+SPECIAL_LABEL_CHARS = set("():/{}[]")
+BRACKET_PAIRS = {"[": "]", "(": ")", "{": "}"}
+CLOSING_BRACKETS = {"]", ")", "}"}
+
+
+def strip_quotes_and_pipes(line: str) -> str:
+    """Replace double-quoted strings and |edge labels| with spaces for bracket checking."""
+    out: list[str] = []
+    i = 0
+    n = len(line)
+    in_quote = False
+    in_pipe = False
+    while i < n:
+        ch = line[i]
+        if ch == '"' and not in_pipe:
+            in_quote = not in_quote
+            out.append(" ")
+        elif ch == "|" and not in_quote:
+            in_pipe = not in_pipe
+            out.append(" ")
+        elif in_quote or in_pipe:
+            out.append(" ")
+        else:
+            out.append(ch)
+        i += 1
+    return "".join(out)
+
+
+def check_flowchart_line(rel_display: str, ln_no: int, line: str, errors: list[str]) -> None:
+    """Lint a single Mermaid flowchart line for unbalanced brackets and unquoted special labels."""
+    s = line.strip()
+    if s.startswith(("subgraph ", "end", "style ", "classDef ", "class ", "linkStyle ", "direction ", "click ")):
+        return
+
+    # 1. Check balanced brackets outside quotes and |edge labels|
+    cleaned = strip_quotes_and_pipes(s)
+    stack: list[str] = []
+    for ch in cleaned:
+        if ch in BRACKET_PAIRS:
+            stack.append(BRACKET_PAIRS[ch])
+        elif ch in CLOSING_BRACKETS:
+            if not stack or stack[-1] != ch:
+                errors.append(f"{rel_display}:{ln_no}: unbalanced bracket '{ch}' in flowchart.")
+                return
+            stack.pop()
+    if stack:
+        errors.append(f"{rel_display}:{ln_no}: unclosed bracket in flowchart.")
+        return
+
+    # 2. Extract node shape labels: <id><shape_opener>...<shape_closer>
+    i = 0
+    n = len(s)
+    in_quote = False
+    in_pipe = False
+    while i < n:
+        ch = s[i]
+        if ch == '"' and not in_pipe:
+            in_quote = not in_quote
+            i += 1
+            continue
+        if ch == "|" and not in_quote:
+            in_pipe = not in_pipe
+            i += 1
+            continue
+        if in_quote or in_pipe:
+            i += 1
+            continue
+
+        if ch in ("[", "(", "{") and i > 0 and re.match(r"[A-Za-z0-9_.:-]", s[i - 1]):
+            matched = False
+            for opener, closer in SHAPE_WRAPPERS:
+                if s.startswith(opener, i):
+                    end_pos = -1
+                    if len(opener) == 1:
+                        depth = 0
+                        q = False
+                        for j in range(i, n):
+                            cj = s[j]
+                            if cj == '"':
+                                q = not q
+                            elif not q:
+                                if cj == opener:
+                                    depth += 1
+                                elif cj == closer:
+                                    depth -= 1
+                                    if depth == 0:
+                                        end_pos = j
+                                        break
+                    else:
+                        q = False
+                        j = i + len(opener)
+                        while j <= n - len(closer):
+                            if s[j] == '"':
+                                q = not q
+                            elif not q and s.startswith(closer, j):
+                                end_pos = j
+                                break
+                            j += 1
+
+                    if end_pos != -1:
+                        inner = s[i + len(opener) : end_pos].strip()
+                        if inner and not (inner.startswith('"') and inner.endswith('"')):
+                            if any(bad in inner for bad in SPECIAL_LABEL_CHARS):
+                                errors.append(
+                                    f"{rel_display}:{ln_no}: unquoted special character in flowchart label '{opener}{inner}{closer}'."
+                                )
+                        i = end_pos + len(closer)
+                        matched = True
+                        break
+            if matched:
+                continue
+        i += 1
 
 
 def check_mermaid_block(
@@ -32,8 +162,12 @@ def check_mermaid_block(
     lines: list[str],
     errors: list[str],
 ) -> None:
-    """Validate Mermaid diagram header and common syntax traps."""
-    non_empty = [(idx, ln) for idx, ln in enumerate(lines, start=start_line + 1) if ln.strip() and not ln.strip().startswith("%%")]
+    """Lint Mermaid diagram headers and common syntax traps."""
+    non_empty = [
+        (idx, ln)
+        for idx, ln in enumerate(lines, start=start_line + 1)
+        if ln.strip() and not ln.strip().startswith("%%")
+    ]
     if not non_empty:
         errors.append(f"{rel_display}:{start_line}: empty Mermaid diagram.")
         return
@@ -78,16 +212,28 @@ def check_mermaid_block(
 
     elif diagram_type == "flowchart":
         for ln_no, ln in non_empty[1:]:
-            s = ln.strip()
-            if s.startswith(("subgraph ", "end", "style ", "classDef ", "class ", "linkStyle ")):
-                continue
-            for m in re.finditer(r"\b[A-Za-z0-9_-]+\[([^\[\]]+)\]", s):
-                label = m.group(1).strip()
-                if not (label.startswith('"') and label.endswith('"')):
-                    if any(ch in label for ch in ("(", ")", ":", "/", "{", "}")):
-                        errors.append(
-                            f"{rel_display}:{ln_no}: unquoted special character in flowchart label '[{label}]'."
-                        )
+            check_flowchart_line(rel_display, ln_no, ln, errors)
+
+
+def is_owner_file(prefix: str, path: Path, docs_dir: Path, in_open_questions: bool) -> bool:
+    """Return True if this file/section is the canonical definition home for prefix."""
+    rel = path.relative_to(docs_dir).as_posix()
+    name = path.name
+    if prefix in ("FR", "NFR", "RSK"):
+        return name.startswith("00-")
+    if prefix == "SCR":
+        return name.startswith(("01-", "00-prd-and-flows"))
+    if prefix == "API":
+        return name.startswith(("02-", "01-architecture-and-security"))
+    if prefix == "T":
+        return name.startswith(("09-", "02-roadmap-and-ops"))
+    if prefix == "ADR":
+        return rel.startswith("adrs/") or bool(re.match(r"^ADR-\d{3}\b", path.stem))
+    if prefix == "RFC":
+        return rel.startswith("rfcs/") or bool(re.match(r"^RFC-\d{3}\b", path.stem))
+    if prefix == "OQ":
+        return in_open_questions and name != "STATUS.md"
+    return False
 
 
 def validate_docs_dir(docs_dir: Path) -> list[str]:
@@ -107,9 +253,14 @@ def validate_docs_dir(docs_dir: Path) -> list[str]:
         rel_display = path.relative_to(docs_dir).as_posix()
         lines = path.read_text(encoding="utf-8").splitlines()
 
+        file_defined_id: str | None = None
         file_match = FILE_ID_RE.match(path.stem)
         if file_match:
-            defined_ids.setdefault(file_match.group(1), []).append(f"{rel_display}:filename")
+            candidate = file_match.group(1)
+            prefix = candidate.split("-", 1)[0]
+            if is_owner_file(prefix, path, docs_dir, False):
+                file_defined_id = candidate
+                defined_ids.setdefault(candidate, []).append(f"{rel_display}:filename")
 
         in_fence = False
         fence_char = ""
@@ -117,7 +268,7 @@ def validate_docs_dir(docs_dir: Path) -> list[str]:
         fence_lang = ""
         fence_start = 0
         mermaid_lines: list[str] = []
-        in_open_questions = False
+        oq_heading_level: int | None = None
 
         for lineno, line in enumerate(lines, start=1):
             stripped = line.lstrip()
@@ -133,10 +284,17 @@ def validate_docs_dir(docs_dir: Path) -> list[str]:
                     mermaid_lines = []
                     continue
 
-                if re.match(r"^#{1,6}\s+", stripped):
-                    in_open_questions = "open questions" in stripped.lower()
+                h_lvl_match = re.match(r"^(#{1,6})\s+(.*)$", stripped)
+                if h_lvl_match:
+                    lvl = len(h_lvl_match.group(1))
+                    heading_title = h_lvl_match.group(2).lower()
+                    if "open questions" in heading_title:
+                        oq_heading_level = lvl
+                    elif oq_heading_level is not None and lvl <= oq_heading_level:
+                        oq_heading_level = None
 
-                # Relative markdown links
+                in_open_questions = oq_heading_level is not None
+
                 for match in LINK_RE.finditer(line):
                     raw_target = match.group(1).strip().split()[0]
                     if raw_target.startswith(("http://", "https://", "mailto:", "#", "<")):
@@ -145,37 +303,39 @@ def validate_docs_dir(docs_dir: Path) -> list[str]:
                     if target_file and not (path.parent / target_file).resolve().exists():
                         errors.append(f"{rel_display}:{lineno}: broken link '{raw_target}'.")
 
-                # Unresolved TBD/TODO outside Open Questions and STATUS.md
                 if not in_open_questions and path.name != "STATUS.md":
                     if TBD_RE.search(line):
                         errors.append(f"{rel_display}:{lineno}: unresolved TBD/TODO outside Open Questions.")
 
-                # Canonical ID definitions vs references (skip header/placeholder lines like FR-01...)
                 is_table_header = bool(re.match(r"^\|\s*(?:Task ID|Screen ID|API-ID|RSK-ID|OQ-ID)\b", stripped))
                 if not is_table_header and "..." not in line:
-                    def_id = None
+                    def_id: str | None = None
                     t_match = TABLE_DEF_RE.match(stripped)
                     h_match = HEADING_OR_BULLET_DEF_RE.match(stripped)
-                    if t_match:
-                        def_id = t_match.group(1)
-                    elif h_match:
-                        def_id = h_match.group(1)
-
-                    if def_id:
-                        defined_ids.setdefault(def_id, []).append(f"{rel_display}:{lineno}")
-                        if def_id.startswith("OQ-") and t_match:
-                            cells = [c.strip() for c in stripped.strip("|").split("|")]
-                            if len(cells) >= 6:
-                                default_val = cells[3].lower()
-                                status_val = cells[-1].lower()
-                                if ("open" in status_val or "blocker" in status_val) and default_val in ("", "-", "tbd", "n/a", "none"):
-                                    errors.append(
-                                        f"{rel_display}:{lineno}: {def_id} is {cells[-1]} without a Recommended Default."
-                                    )
+                    candidate_id = t_match.group(1) if t_match else (h_match.group(1) if h_match else None)
+                    if candidate_id:
+                        prefix = candidate_id.split("-", 1)[0]
+                        if is_owner_file(prefix, path, docs_dir, in_open_questions):
+                            if candidate_id != file_defined_id:
+                                def_id = candidate_id
+                                defined_ids.setdefault(def_id, []).append(f"{rel_display}:{lineno}")
+                            if candidate_id.startswith("OQ-") and t_match:
+                                cells = [c.strip() for c in stripped.strip("|").split("|")]
+                                if len(cells) >= 6:
+                                    default_val = cells[3].lower()
+                                    status_val = cells[-1].lower()
+                                    if "blocker" in status_val:
+                                        errors.append(
+                                            f"{rel_display}:{lineno}: {candidate_id} is marked '{cells[-1]}' and must be resolved before Phase 6."
+                                        )
+                                    elif "open" in status_val and default_val in ("", "-", "tbd", "n/a", "none"):
+                                        errors.append(
+                                            f"{rel_display}:{lineno}: {candidate_id} is {cells[-1]} without a Recommended Default."
+                                        )
 
                     for id_match in CANONICAL_ID_RE.finditer(line):
                         cid = id_match.group(1)
-                        if cid != def_id:
+                        if cid != def_id and cid != file_defined_id:
                             referenced_ids.setdefault(cid, []).append(f"{rel_display}:{lineno}")
             else:
                 if (
