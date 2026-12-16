@@ -1,3 +1,11 @@
+<p>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./assets/icon-dark.svg" />
+    <source media="(prefers-color-scheme: light)" srcset="./assets/icon-light.svg" />
+    <img alt="Vibe SWE Kit icon" src="./assets/icon-light.svg" width="56" height="56" />
+  </picture>
+</p>
+
 # Vibe SWE Kit
 
 **An end-to-end Software Engineering (`SKILL.md`) workflow for AI coding agents.**  
