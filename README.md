@@ -2,20 +2,20 @@
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="./assets/icon-dark.svg" />
     <source media="(prefers-color-scheme: light)" srcset="./assets/icon-light.svg" />
-    <img alt="Vibe SWE Kit icon" src="./assets/icon-light.svg" width="56" height="56" />
+    <img alt="SWE Vibe Kit icon" src="./assets/icon-light.svg" width="56" height="56" />
   </picture>
 </p>
 
-# Vibe SWE Kit
+# SWE Vibe Kit
 
 **An end-to-end Software Engineering (`SKILL.md`) workflow for AI coding agents.**  
 Start with a raw software, app, or system idea—or a major feature in an existing codebase—and let your agent critically review it, fill in real-world SWE practices, generate a complete specification suite with Mermaid diagrams, and produce an actionable build roadmap before writing code.
 
 ---
 
-## Why Vibe SWE Kit?
+## Why SWE Vibe Kit?
 
-Jumping straight from a prompt into application code leads to missing edge cases, tangled schemas, security holes, untested deployments, and production rewrites. **Vibe SWE Kit** guides your AI agent through the full Software Development Life Cycle (SDLC)—scaling rigor to your project size:
+Jumping straight from a prompt into application code leads to missing edge cases, tangled schemas, security holes, untested deployments, and production rewrites. **SWE Vibe Kit** guides your AI agent through the full Software Development Life Cycle (SDLC)—scaling rigor to your project size:
 
 - **Tier 1 — Solo MVP / Prototype (Lean 3-File Layout)**: Combines charter/PRD & user flows (`00-prd-and-flows.md`), single-service architecture/ERD & essential security (`01-architecture-and-security.md`), and testing/CI/roadmap (`02-roadmap-and-ops.md`) without 10-file boilerplate.
 - **Tier 2 — Production App**: Full 7-phase spec suite (`00`–`09`, `adrs/`, `runbooks/`), UX/DX + WCAG 2.2 AA a11y + edge states, concrete P0 API schemas + migrations + caching + multi-tenancy, full testing pyramid (including property tests & AI/LLM evals when applicable), isolated staging/UAT testing grounds, CI/CD + Web/Mobile/Desktop/CLI publishing, and observability/maintenance plans.
@@ -47,31 +47,31 @@ Jumping straight from a prompt into application code leads to missing edge cases
 
 ### Option 1: Agent Skills CLI (`skills.sh`)
 ```bash
-npx skills add andreiescalante/vibe-swe-kit
+npx skills add andreiescalante/swe-vibe-kit
 ```
 
 ### Option 2: Antigravity (Global — Available in All Projects)
-Copy `skills/vibe-swe-kit/` cleanly into your global Antigravity skills folder (removing any previous copy first so updates never nest):
+Copy `skills/swe-vibe-kit/` cleanly into your global Antigravity skills folder (removing any previous copy first so updates never nest):
 ```bash
 # macOS / Linux
-mkdir -p ~/.gemini/config/skills && rm -rf ~/.gemini/config/skills/vibe-swe-kit && cp -R skills/vibe-swe-kit ~/.gemini/config/skills/vibe-swe-kit
+mkdir -p ~/.gemini/config/skills && rm -rf ~/.gemini/config/skills/swe-vibe-kit && cp -R skills/swe-vibe-kit ~/.gemini/config/skills/swe-vibe-kit
 ```
 ```powershell
 # Windows PowerShell
-$target = "$env:USERPROFILE\.gemini\config\skills\vibe-swe-kit"
+$target = "$env:USERPROFILE\.gemini\config\skills\swe-vibe-kit"
 New-Item -ItemType Directory -Force (Split-Path $target) | Out-Null
 if (Test-Path $target) { Remove-Item -Recurse -Force $target }
-Copy-Item -Recurse -Force ".\skills\vibe-swe-kit" $target
+Copy-Item -Recurse -Force ".\skills\swe-vibe-kit" $target
 ```
 
 ### Option 3: Per-Project (Antigravity / Multi-Agent Standard)
-Copy `skills/vibe-swe-kit/` cleanly into your project's `.agents/skills/` directory:
+Copy `skills/swe-vibe-kit/` cleanly into your project's `.agents/skills/` directory:
 ```bash
-mkdir -p .agents/skills && rm -rf .agents/skills/vibe-swe-kit && cp -R skills/vibe-swe-kit .agents/skills/vibe-swe-kit
+mkdir -p .agents/skills && rm -rf .agents/skills/swe-vibe-kit && cp -R skills/swe-vibe-kit .agents/skills/swe-vibe-kit
 ```
 
 ### Option 4: Claude Code / Cursor / Codex
-Copy `skills/vibe-swe-kit/` into your tool's skills directory (for example `.claude/skills/vibe-swe-kit/` or `~/.claude/skills/vibe-swe-kit/`), replacing any existing `vibe-swe-kit/` folder on upgrade.
+Copy `skills/swe-vibe-kit/` into your tool's skills directory (for example `.claude/skills/swe-vibe-kit/` or `~/.claude/skills/swe-vibe-kit/`), replacing any existing `swe-vibe-kit/` folder on upgrade.
 
 ---
 
@@ -79,11 +79,11 @@ Copy `skills/vibe-swe-kit/` into your tool's skills directory (for example `.cla
 
 In a new or existing project, prompt your AI agent:
 
-> "Use **Vibe SWE Kit** on this idea: I want to build a multi-tenant appointment & inventory web + mobile app for local clinics. Start in Gated Mode."
+> "Use **SWE Vibe Kit** on this idea: I want to build a multi-tenant appointment & inventory web + mobile app for local clinics. Start in Gated Mode."
 
 Or for an existing codebase:
 
-> "Use **Vibe SWE Kit** in Brownfield / Delta RFC mode to spec adding AI-powered triage notes with RAG over clinic protocols."
+> "Use **SWE Vibe Kit** in Brownfield / Delta RFC mode to spec adding AI-powered triage notes with RAG over clinic protocols."
 
 The agent will load `SKILL.md`, inspect any existing code/`docs/swe/`, review your scope critically, confirm your Project Tier, and walk you through each phase before writing application code.
 
@@ -93,18 +93,18 @@ The agent will load `SKILL.md`, inspect any existing code/`docs/swe/`, review yo
 
 | File | Role |
 | :--- | :--- |
-| [`skills/vibe-swe-kit/SKILL.md`](./skills/vibe-swe-kit/SKILL.md) | Main orchestrator, intake/discovery protocol, tiering, and phase router |
-| [`skills/vibe-swe-kit/references/phase-0-discovery-and-prd.md`](./skills/vibe-swe-kit/references/phase-0-discovery-and-prd.md) | Idea critique, brownfield baseline, PRD, NFRs, Build vs. Buy, FinOps, Risk Register |
-| [`skills/vibe-swe-kit/references/phase-1-ux-hci-and-design.md`](./skills/vibe-swe-kit/references/phase-1-ux-hci-and-design.md) | HCI heuristics, flows, wireframes/headless DX, Web Vitals, design tokens, a11y, i18n |
-| [`skills/vibe-swe-kit/references/phase-2-architecture-data-and-math.md`](./skills/vibe-swe-kit/references/phase-2-architecture-data-and-math.md) | C4 diagrams, stack, networking, P0 API schemas, multi-tenancy, outbox, ERD, migrations & math |
-| [`skills/vibe-swe-kit/references/phase-3-security-and-compliance.md`](./skills/vibe-swe-kit/references/phase-3-security-and-compliance.md) | STRIDE threat model, IAM, tenant isolation, OWASP, CI/CD & supply-chain security, privacy |
-| [`skills/vibe-swe-kit/references/phase-4-engineering-and-qa.md`](./skills/vibe-swe-kit/references/phase-4-engineering-and-qa.md) | Git workflow, local DX, manual QA, unit/property tests, isolation & E2E testing pyramid |
-| [`skills/vibe-swe-kit/references/phase-5-cicd-release-and-ops.md`](./skills/vibe-swe-kit/references/phase-5-cicd-release-and-ops.md) | Testing grounds, CI/CD, rollbacks, Web/Mobile/Desktop/CLI/Extension publishing & SRE ops |
-| [`skills/vibe-swe-kit/references/phase-6-roadmap-and-build-handoff.md`](./skills/vibe-swe-kit/references/phase-6-roadmap-and-build-handoff.md) | Consistency audit, vertical-slice roadmap, `AGENTS.md` handoff & Delta RFC workflow |
-| [`skills/vibe-swe-kit/references/addon-ai-llm-systems.md`](./skills/vibe-swe-kit/references/addon-ai-llm-systems.md) | Optional add-on for LLM prompting, ACL-filtered RAG, OWASP LLM security, evals & FinOps |
-| [`skills/vibe-swe-kit/references/addon-ui-ux-craft-and-anti-slop.md`](./skills/vibe-swe-kit/references/addon-ui-ux-craft-and-anti-slop.md) | Self-contained Web/Mobile UI/UX craft, modern CSS/touch hygiene, honest charts & Break-UI anti-slop |
-| [`skills/vibe-swe-kit/references/addon-system-and-security-anti-slop.md`](./skills/vibe-swe-kit/references/addon-system-and-security-anti-slop.md) | Section-scoped grounding, architecture rigor, cybersecurity anti-theater & Phase 6 audit gate |
-| [`skills/vibe-swe-kit/references/templates-index.md`](./skills/vibe-swe-kit/references/templates-index.md) | Reusable ADR, Runbook, Blameless Postmortem, Go/No-Go & Incremental RFC templates |
+| [`skills/swe-vibe-kit/SKILL.md`](./skills/swe-vibe-kit/SKILL.md) | Main orchestrator, intake/discovery protocol, tiering, and phase router |
+| [`skills/swe-vibe-kit/references/phase-0-discovery-and-prd.md`](./skills/swe-vibe-kit/references/phase-0-discovery-and-prd.md) | Idea critique, brownfield baseline, PRD, NFRs, Build vs. Buy, FinOps, Risk Register |
+| [`skills/swe-vibe-kit/references/phase-1-ux-hci-and-design.md`](./skills/swe-vibe-kit/references/phase-1-ux-hci-and-design.md) | HCI heuristics, flows, wireframes/headless DX, Web Vitals, design tokens, a11y, i18n |
+| [`skills/swe-vibe-kit/references/phase-2-architecture-data-and-math.md`](./skills/swe-vibe-kit/references/phase-2-architecture-data-and-math.md) | C4 diagrams, stack, networking, P0 API schemas, multi-tenancy, outbox, ERD, migrations & math |
+| [`skills/swe-vibe-kit/references/phase-3-security-and-compliance.md`](./skills/swe-vibe-kit/references/phase-3-security-and-compliance.md) | STRIDE threat model, IAM, tenant isolation, OWASP, CI/CD & supply-chain security, privacy |
+| [`skills/swe-vibe-kit/references/phase-4-engineering-and-qa.md`](./skills/swe-vibe-kit/references/phase-4-engineering-and-qa.md) | Git workflow, local DX, manual QA, unit/property tests, isolation & E2E testing pyramid |
+| [`skills/swe-vibe-kit/references/phase-5-cicd-release-and-ops.md`](./skills/swe-vibe-kit/references/phase-5-cicd-release-and-ops.md) | Testing grounds, CI/CD, rollbacks, Web/Mobile/Desktop/CLI/Extension publishing & SRE ops |
+| [`skills/swe-vibe-kit/references/phase-6-roadmap-and-build-handoff.md`](./skills/swe-vibe-kit/references/phase-6-roadmap-and-build-handoff.md) | Consistency audit, vertical-slice roadmap, `AGENTS.md` handoff & Delta RFC workflow |
+| [`skills/swe-vibe-kit/references/addon-ai-llm-systems.md`](./skills/swe-vibe-kit/references/addon-ai-llm-systems.md) | Optional add-on for LLM prompting, ACL-filtered RAG, OWASP LLM security, evals & FinOps |
+| [`skills/swe-vibe-kit/references/addon-ui-ux-craft-and-anti-slop.md`](./skills/swe-vibe-kit/references/addon-ui-ux-craft-and-anti-slop.md) | Self-contained Web/Mobile UI/UX craft, modern CSS/touch hygiene, honest charts & Break-UI anti-slop |
+| [`skills/swe-vibe-kit/references/addon-system-and-security-anti-slop.md`](./skills/swe-vibe-kit/references/addon-system-and-security-anti-slop.md) | Section-scoped grounding, architecture rigor, cybersecurity anti-theater & Phase 6 audit gate |
+| [`skills/swe-vibe-kit/references/templates-index.md`](./skills/swe-vibe-kit/references/templates-index.md) | Reusable ADR, Runbook, Blameless Postmortem, Go/No-Go & Incremental RFC templates |
 
 ---
 

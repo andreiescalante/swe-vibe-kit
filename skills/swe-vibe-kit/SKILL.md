@@ -1,5 +1,5 @@
 ---
-name: vibe-swe-kit
+name: swe-vibe-kit
 description: >-
   End-to-end Software Engineering (SWE) specification and delivery workflow.
   Use when a user starts with a raw software, app, or system idea—or needs to
@@ -13,9 +13,9 @@ description: >-
   unnecessary.
 ---
 
-# Vibe SWE Kit
+# SWE Vibe Kit
 
-Vibe SWE Kit turns a raw idea (or brownfield feature scope) into a production-grade Software Engineering specification suite and build roadmap before code is written.
+SWE Vibe Kit turns a raw idea (or brownfield feature scope) into a production-grade Software Engineering specification suite and build roadmap before code is written.
 
 ## Core Principles
 

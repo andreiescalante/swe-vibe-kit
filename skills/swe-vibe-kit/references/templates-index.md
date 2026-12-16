@@ -1,4 +1,4 @@
-# Vibe SWE Kit — Reusable Operational Templates
+# SWE Vibe Kit — Reusable Operational Templates
 
 Use these compact templates during Phases 2–6 and Delta / RFC runs to keep `docs/swe/` artifacts standardized and actionable.
 
