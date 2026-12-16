@@ -181,6 +181,34 @@ def self_test_docs_validator(errors: list[str]) -> None:
         if res_ok.returncode != 0:
             errors.append(f"validate_docs.py self-test failed on valid fixture: {res_ok.stderr.strip()}")
 
+        tier1_dir = tmp_path / "tier1_release_heading"
+        tier1_dir.mkdir()
+        (tier1_dir / "00-prd-and-flows.md").write_text(
+            "# PRD & Flows\n\n## Release 1 Functional Requirements\n\n"
+            "| ID | Priority | Story |\n| :--- | :--- | :--- |\n"
+            "| FR-01 | P0 | Validate SQL migrations in CI |\n\n"
+            "## Headless DX Surfaces\n\n"
+            "| Screen ID | Platform | Command |\n| :--- | :--- | :--- |\n"
+            "| SCR-01 | CLI | `migcheck check` |\n",
+            encoding="utf-8",
+        )
+        (tier1_dir / "01-architecture-and-security.md").write_text(
+            "# Arch & Security\n\n| API-ID | Interface | Output |\n| :--- | :--- | :--- |\n"
+            "| API-01 | CLI exit codes (FR-01, SCR-01) | `{ \"violations\": [...] }` |\n",
+            encoding="utf-8",
+        )
+        (tier1_dir / "02-roadmap-and-ops.md").write_text(
+            "# Roadmap\n\n| Task ID | Milestone | Linked |\n| :--- | :--- | :--- |\n| T-01 | M1 | FR-01, API-01 |\n",
+            encoding="utf-8",
+        )
+        res_tier1 = subprocess.run(
+            [sys.executable, str(DOCS_VALIDATOR), str(tier1_dir)],
+            capture_output=True,
+            text=True,
+        )
+        if res_tier1.returncode != 0:
+            errors.append(f"validate_docs.py self-test failed on Tier 1 Release 1 fixture: {res_tier1.stderr.strip()}")
+
         broken_dir = tmp_path / "broken"
         (broken_dir / "rfcs").mkdir(parents=True)
         (broken_dir / "00-project-charter-and-prd.md").write_text(
