@@ -106,7 +106,7 @@ The agent will load `SKILL.md`, inspect any existing code/`docs/swe/`, review yo
 | [`skills/swe-vibe-kit/references/addon-ui-ux-craft-and-anti-slop.md`](./skills/swe-vibe-kit/references/addon-ui-ux-craft-and-anti-slop.md) | Self-contained Web/Mobile UI/UX craft, modern CSS/touch hygiene, honest charts & Break-UI anti-slop |
 | [`skills/swe-vibe-kit/references/addon-system-and-security-anti-slop.md`](./skills/swe-vibe-kit/references/addon-system-and-security-anti-slop.md) | Section-scoped grounding, architecture rigor, cybersecurity anti-theater & Phase 6 audit gate |
 | [`skills/swe-vibe-kit/references/templates-index.md`](./skills/swe-vibe-kit/references/templates-index.md) | Reusable ADR, Runbook, Blameless Postmortem, Go/No-Go, Incremental RFC & `STATUS.md` templates |
-| [`skills/swe-vibe-kit/scripts/validate_docs.py`](./skills/swe-vibe-kit/scripts/validate_docs.py) | Deterministic Python validator for generated `docs/swe/` specs (Mermaid, IDs, links, `TBD`/`OQ-*`) |
+| [`skills/swe-vibe-kit/scripts/validate_docs.py`](./skills/swe-vibe-kit/scripts/validate_docs.py) | Deterministic Python checker for generated `docs/swe/` specs (common Mermaid lints, IDs, links, `TBD`/`OQ-*`) |
 | [`evals/scenarios.md`](./evals/scenarios.md) | Benchmark evaluation prompts and rubrics across Tier 1–3, Brownfield, Capstone & Enterprise |
 
 ---
