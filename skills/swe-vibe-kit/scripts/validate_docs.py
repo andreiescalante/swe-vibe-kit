@@ -1,5 +1,9 @@
 #!/usr/bin/env python3
-"""Deterministic linter & ID/link validator for generated `docs/swe/` spec suites."""
+"""Deterministic linter & ID/link validator for generated `docs/swe/` spec suites.
+
+Note: RFC table rows reusing an existing ID (e.g., FR-01) are treated as mentions rather
+than semantic clashes; Phase 6's cross-document audit checks semantic drift.
+"""
 
 from __future__ import annotations
 
@@ -348,6 +352,7 @@ def validate_docs_dir(docs_dir: Path) -> list[str]:
 
     defined_ids: dict[str, list[str]] = {}
     referenced_ids: dict[str, list[str]] = {}
+    secondary_owner_candidates: list[tuple[str, str, int]] = []
     rfc_candidates: list[tuple[str, bool, str, int, str, bool]] = []
 
     for path in md_files:
@@ -430,7 +435,10 @@ def validate_docs_dir(docs_dir: Path) -> list[str]:
                         errors.append(f"{rel_display}:{lineno}: unresolved TBD/TODO outside Open Questions.")
 
                 is_legacy_header = bool(re.match(r"^\|\s*(?:Task ID|Screen ID|API-ID|RSK-ID|OQ-ID)\b", stripped))
-                if not is_table_header_row and not is_table_sep_row and not is_legacy_header and "..." not in line:
+                is_placeholder_row = bool(
+                    re.match(r"^\|\s*(?:\*\*)?(?:FR|NFR|RSK|OQ|SCR|API|ADR|RFC|T)-\d+\.{2,}", stripped)
+                )
+                if not is_table_header_row and not is_table_sep_row and not is_legacy_header and not is_placeholder_row:
                     def_id: str | None = None
                     t_match = TABLE_DEF_RE.match(stripped)
                     h_match = HEADING_OR_BULLET_DEF_RE.match(stripped)
@@ -448,12 +456,15 @@ def validate_docs_dir(docs_dir: Path) -> list[str]:
                             def_id = candidate_id
                         elif is_owner_file(prefix, path, docs_dir, in_open_questions):
                             allow_table = not t_match or is_primary_table_def(table_col0, current_heading)
+                            if candidate_id.startswith("OQ-") and t_match:
+                                check_oq_row(rel_display, lineno, candidate_id, stripped, errors)
                             if allow_table:
                                 if candidate_id != file_defined_id:
                                     def_id = candidate_id
                                     defined_ids.setdefault(def_id, []).append(f"{rel_display}:{lineno}")
-                                if candidate_id.startswith("OQ-") and t_match:
-                                    check_oq_row(rel_display, lineno, candidate_id, stripped, errors)
+                            else:
+                                def_id = candidate_id
+                                secondary_owner_candidates.append((candidate_id, rel_display, lineno))
 
                     for id_match in CANONICAL_ID_RE.finditer(line):
                         cid = id_match.group(1)
@@ -476,7 +487,15 @@ def validate_docs_dir(docs_dir: Path) -> list[str]:
         if in_fence:
             errors.append(f"{rel_display}:{fence_start}: unclosed code fence.")
 
-    # Pass 2: resolve Delta RFC ID additions vs. references vs. clashes
+    # Pass 2a: fallback-register secondary owner-file tables only if not already defined in primary tables
+    primary_defined_keys = set(defined_ids.keys())
+    for cid, rel_display, lineno in secondary_owner_candidates:
+        if cid in primary_defined_keys:
+            referenced_ids.setdefault(cid, []).append(f"{rel_display}:{lineno}")
+        else:
+            defined_ids.setdefault(cid, []).append(f"{rel_display}:{lineno}")
+
+    # Pass 2b: resolve Delta RFC ID additions vs. references vs. clashes
     core_defined_keys = set(defined_ids.keys())
     for cid, is_heading_def, rel_display, lineno, _stripped, in_oq in rfc_candidates:
         prefix = cid.split("-", 1)[0]
