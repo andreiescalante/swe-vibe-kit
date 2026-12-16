@@ -17,3 +17,7 @@ tmp/
 # Node / Dependencies
 node_modules/
 skills-lock.json
+
+# Python
+__pycache__/
+*.py[cod]

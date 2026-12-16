@@ -60,7 +60,7 @@ Choose stack-appropriate frameworks and define strict isolation rules (mock exte
 
 ### 4. Integration, API & Isolation Testing
 - **Backend / API Contract & Workflow Suites**:
-  - `Postman` (collections + Newman CLI in CI) or `REST Assured` (JVM) or `Supertest` / `httpx` + `pytest`.
+  - Code-first suites in CI (`Supertest` + `Vitest`, `pytest` + `httpx`, or Playwright `APIRequestContext`), or `Postman` (Newman CLI) / `REST Assured` (JVM) for enterprise/collection workflows.
 - **Database & Dependency Integration**: Use ephemeral containers (**Testcontainers** / Docker Compose test DB) to test real SQL migrations, constraints, transactions, outbox emission, and webhook/queue handlers.
 - **Multi-Tenant Isolation Negative Tests** *(if multi-tenant)*: Explicitly test that Tenant A tokens/sessions receive `403`/`404` and zero records when querying, mutating, or searching Tenant B resources.
 

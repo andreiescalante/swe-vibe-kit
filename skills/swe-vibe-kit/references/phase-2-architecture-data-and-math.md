@@ -45,7 +45,7 @@ Provide at minimum:
 - **Real-Time & Offline Sync Strategy** *(if collaborative/mobile-offline, else `N/A`)*: Server-authoritative vs. last-write-wins (LWW) timestamps vs. CRDTs, plus reconnect reconciliation.
 
 ### 6. Database Design & Entity-Relationship Diagram (ERD)
-- Complete Mermaid `erDiagram` showing entities, cardinalities, PKs, and FKs. *(Use single-token attribute types without spaces or parentheses—e.g., `uuid`, `varchar`, `timestamptz`, not `varchar(255)`.)*
+- Complete Mermaid `erDiagram` showing entities, cardinalities, PKs, and FKs. *(Forbid spaces inside attribute types—e.g., use `double_precision` or `numeric`, not `double precision`.)*
 - Table/collection dictionary (or SQL DDL snippets for P0 tables): columns/fields, types, nullability, constraints, default values, and **indexes** aligned to query patterns.
 - Caching layer (Redis/CDN): key naming, TTLs, and cache invalidation rules (write-through, cache-aside, event-driven busting).
 - Partitioning, soft-delete vs. hard-delete, and audit trail columns (`created_at`, `updated_at`, `created_by`, etc.).
@@ -59,7 +59,7 @@ Provide at minimum:
 
 ## Part B: `03-domain-logic-and-math.md`
 
-*(Scale proportionally: if the system is primarily CRUD, keep sections concise and mark advanced math subsections `N/A — pure CRUD domain`.)*
+*(Scale proportionally: if the system is primarily CRUD, keep sections concise and mark advanced math subsections `N/A — pure CRUD domain`. Never write contrived Big-O bounds or set-theory notation for trivial CRUD/RBAC—use formal math only for genuine algorithmic, financial, scheduling, ranking, or concurrency complexity.)*
 
 ### 1. Core Business Rules & Invariants
 - Explicit domain rules and invariants that must **never** be violated (e.g., double-entry ledger balance = 0, inventory cannot go negative, single active subscription per tenant).
@@ -91,7 +91,7 @@ Provide at minimum:
 - **Tier 3**: Multi-region/HA topology, sharding/partitioning, OLTP/OLAP CDC pipelines, formal invariants & quantitative model validation.
 
 **Phase 2 Exit Checklist:**
-- [ ] C4 diagrams, `erDiagram` (single-token types), and `stateDiagram-v2` are valid Mermaid and match PRD scope.
+- [ ] C4 diagrams, `erDiagram` (no spaces in attribute types), and `stateDiagram-v2` are valid Mermaid and match PRD scope.
 - [ ] Every `FR` maps to `API-*` contracts, concrete P0 schemas, DB tables/indexes, and domain invariants.
 - [ ] Major tech choices have ADRs explaining trade-offs and rejected alternatives.
 - [ ] Migrations, caching, outbox/DLQs, webhook replay protection, tenancy, and `OQ-*` items are specified.

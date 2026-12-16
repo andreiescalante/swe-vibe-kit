@@ -38,7 +38,7 @@ What concrete choice are we making?
 ```markdown
 # Runbook: <Scenario / Alert Name>
 
-- **Severity:** SEV-1 | SEV-2 | SEV-3
+- **Severity:** SEV-1 | SEV-2 | SEV-3 | SEV-4
 - **Trigger / Alert:** <Metric condition or symptom>
 - **Owner / Escalation:** <Role or team>
 
@@ -132,4 +132,24 @@ Focus on system, process, and tooling gaps—never blame individuals.
 
 ## Affected `docs/swe/` Docs to Update
 - [ ] List exact files (`00-*`, `02-*`, `04-*`, `09-*`, etc.) to keep in sync upon approval.
+```
+
+---
+
+## 6. Workflow State Manifest (`docs/swe/STATUS.md`)
+
+```markdown
+# SWE Vibe Kit — Workflow State
+
+- **Project Tier:** Tier 1 (Lean 3-File) | Tier 2 | Tier 3
+- **Execution Mode:** Gated | Full Blueprint | Scoped / Delta
+- **Active Track / Owner:** <Solo or Squad Track>
+- **Last Updated:** YYYY-MM-DD
+
+| Phase | Output Artifact | Status (Pending / In Progress / Approved) | Notes |
+| :--- | :--- | :--- | :--- |
+| Phase 0 | `00-project-charter-and-prd.md` | Approved | ... |
+
+## Approved `OQ-*` Defaults & Waived Phases
+- `OQ-01`: <Chosen default or resolution>
 ```

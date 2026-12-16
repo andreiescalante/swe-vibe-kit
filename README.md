@@ -20,7 +20,7 @@ Jumping straight from a prompt into application code leads to missing edge cases
 - **Tier 1 — Solo MVP / Prototype (Lean 3-File Layout)**: Combines charter/PRD & user flows (`00-prd-and-flows.md`), single-service architecture/ERD & essential security (`01-architecture-and-security.md`), and testing/CI/roadmap (`02-roadmap-and-ops.md`) without 10-file boilerplate.
 - **Tier 2 — Production App**: Full 7-phase spec suite (`00`–`09`, `adrs/`, `runbooks/`), UX/DX + WCAG 2.2 AA a11y + edge states, concrete P0 API schemas + migrations + caching + multi-tenancy, full testing pyramid (including property tests & AI/LLM evals when applicable), isolated staging/UAT testing grounds, CI/CD + Web/Mobile/Desktop/CLI publishing, and observability/maintenance plans.
 - **Tier 3 — Enterprise / High-Scale / Regulated**: Everything in Tier 2 plus formal SLA/SLO/SLI error budgets, FinOps modeling, STRIDE threat model, compliance controls (GDPR/CCPA/PCI/HIPAA/SOC 2), multi-region IaC, DR (`RPO`/`RTO`), contract/load/security/chaos testing, ADRs, and on-call runbooks.
-- **Built-in Anti-Slop & Grounding Discipline**: Enforces committed domain-authentic Web & Mobile UI/UX craft (modern CSS, native dialogs, mobile touch/hover hygiene, honest dashboards, worst-case Break-UI checks), whole-system architecture rigor (no unprompted microservices or ghost diagram boxes), cybersecurity anti-theater (no `localStorage` JWTs, data-layer authZ/RLS, SSRF blocks, log redaction), and strict repo-grounded spec writing without hallucinated claims.
+- **Built-in Anti-Slop & Grounding Discipline**: Enforces committed domain-authentic Web & Mobile UI/UX craft (modern CSS, native dialogs, mobile touch/hover hygiene, honest dashboards, worst-case Break-UI checks), whole-system architecture rigor (no unprompted microservices or ghost diagram boxes), cybersecurity anti-theater (in-memory web tokens, data-layer authZ/RLS, complete IPv4/IPv6 SSRF blocks, log redaction), and strict repo-grounded spec writing without hallucinated claims.
 
 ---
 
@@ -28,7 +28,8 @@ Jumping straight from a prompt into application code leads to missing edge cases
 
 1. **Step 0 — Intake, Discovery, Critique & Classification**: On greenfield or brownfield repos, the agent inspects existing code/`docs/swe/`, critiques your idea, challenges weak assumptions, confirms your Project Tier (1–3), and runs in **Gated Mode** (review phase-by-phase), **Full Blueprint Mode**, or **Scoped / Delta RFC Mode**.
 2. **Phases 0–6 — Living Specs in `docs/swe/`** *(Tier 2/3 layout below; Tier 1 uses the Lean 3-File Layout)*:
-   - `docs/swe/00-project-charter-and-prd.md` — Idea critique & baseline, goals, non-goals, PRD (`FR`/`NFR`), Build vs. Buy, FinOps, Risk Register (`RSK-*`)
+   - `docs/swe/STATUS.md` — Saved tier, mode, phase progress, and approved `OQ-*` defaults for clean session resume
+   - `docs/swe/00-project-charter-and-prd.md` — Idea critique & baseline, goals, non-goals, PRD (`FR`/`NFR`), Build vs. Buy, FinOps (`$0` capstone/MVP through scale), Risk Register (`RSK-*`)
    - `docs/swe/01-ux-hci-and-design.md` — HCI heuristics, navigation maps, user journeys, wireframes or headless CLI/API DX (`SCR-*`), Web Vitals, WCAG 2.2 AA a11y, i18n, resilient UI states
    - `docs/swe/02-system-and-data-architecture.md` — C4 & sequence diagrams, tech stack (with Golden-Path defaults), networking, concrete P0 API schemas (`API-*`), multi-tenancy, transactional outbox, webhook replay safety, ERD, zero-downtime migrations & backfills
    - `docs/swe/03-domain-logic-and-math.md` — Business invariants, state machines, discrete math, algorithms, precision & quantitative models
@@ -104,7 +105,9 @@ The agent will load `SKILL.md`, inspect any existing code/`docs/swe/`, review yo
 | [`skills/swe-vibe-kit/references/addon-ai-llm-systems.md`](./skills/swe-vibe-kit/references/addon-ai-llm-systems.md) | Optional add-on for LLM prompting, ACL-filtered RAG, OWASP LLM security, evals & FinOps |
 | [`skills/swe-vibe-kit/references/addon-ui-ux-craft-and-anti-slop.md`](./skills/swe-vibe-kit/references/addon-ui-ux-craft-and-anti-slop.md) | Self-contained Web/Mobile UI/UX craft, modern CSS/touch hygiene, honest charts & Break-UI anti-slop |
 | [`skills/swe-vibe-kit/references/addon-system-and-security-anti-slop.md`](./skills/swe-vibe-kit/references/addon-system-and-security-anti-slop.md) | Section-scoped grounding, architecture rigor, cybersecurity anti-theater & Phase 6 audit gate |
-| [`skills/swe-vibe-kit/references/templates-index.md`](./skills/swe-vibe-kit/references/templates-index.md) | Reusable ADR, Runbook, Blameless Postmortem, Go/No-Go & Incremental RFC templates |
+| [`skills/swe-vibe-kit/references/templates-index.md`](./skills/swe-vibe-kit/references/templates-index.md) | Reusable ADR, Runbook, Blameless Postmortem, Go/No-Go, Incremental RFC & `STATUS.md` templates |
+| [`skills/swe-vibe-kit/scripts/validate_docs.py`](./skills/swe-vibe-kit/scripts/validate_docs.py) | Deterministic Python validator for generated `docs/swe/` specs (Mermaid, IDs, links, `TBD`/`OQ-*`) |
+| [`evals/scenarios.md`](./evals/scenarios.md) | Benchmark evaluation prompts and rubrics across Tier 1–3, Brownfield, Capstone & Enterprise |
 
 ---
 

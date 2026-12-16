@@ -19,6 +19,7 @@ Before generating the implementation roadmap or writing application code, **re-r
 7. **Architecture ↔ CI/CD & Ops**: Migrations use expand-and-contract; staging mirrors prod; backups/alerts/runbooks cover every stateful datastore and critical worker.
 8. **Open Questions Check**: Audit every `OQ-*` table across all `docs/swe/` files—every blocker must be resolved by the user or explicitly assigned an approved default.
 9. **Anti-Slop Audit Gate**: Run the 6-check gate in [System & Security Anti-Slop](./addon-system-and-security-anti-slop.md) Section **E** (and [UI/UX Craft & Anti-Slop](./addon-ui-ux-craft-and-anti-slop.md) if UI is in scope).
+10. **Deterministic Script Check**: If Python is available, run `python <skill_dir>/scripts/validate_docs.py docs/swe` to verify Mermaid syntax, duplicate/dangling IDs, links, and unresolved `TBD`/`OQ-*` items objectively before sign-off.
 
 Record the audit results in a `Consistency Audit Summary` table at the top of `09-implementation-roadmap.md` (or `02-roadmap-and-ops.md` for Tier 1).
 
@@ -42,8 +43,8 @@ Organize delivery into **vertical slices** (end-to-end thin slices of working UI
 
 ### 2.4 Atomic Implementation Task Breakdown
 Break milestones into small, independently verifiable tasks using canonical `T-01`, `T-02`, ... IDs:
-- Table: `Task ID (T-01...) | Milestone | Title | Linked Specs (FR/NFR/API/ADR) | Files / Components | Verification Command or Test | Status`
-- Each task should be completable in one focused work session and have an explicit objective verification check (test command, migration run, curl/API check, or E2E spec).
+- Table: `Task ID (T-01...) | Milestone | Title | Owner / Track | Linked Specs (FR/NFR/API/ADR) | Files / Components | Verification Command or Test | Status`
+- For multi-dev squads, assign distinct tracks (`web`, `api`, `mobile`, `infra`) and serialize schema migrations/`docs/swe/` edits to prevent merge clashes. Each task should fit one focused session with an objective verification check.
 
 ### 2.5 Human Prerequisites & Secrets Handoff
 Generate a plain-English checklist before **Milestone 0** and **Milestone 3** covering tasks only a human can perform:
@@ -52,23 +53,23 @@ Generate a plain-English checklist before **Milestone 0** and **Milestone 3** co
 
 ### 2.6 Build Execution & Slice Verification Loop
 Define how implementation proceeds after the user approves the roadmap:
-1. **Create / Update `AGENTS.md` (with user approval)**: Write a concise (<80 lines) repo-root `AGENTS.md` summarizing chosen stack, module boundaries, local run/test/lint commands, and links to `docs/swe/` so future agent sessions stay spec-grounded.
-2. **Repeatable Vertical-Slice Loop**: For each `T-*` task on a clean feature branch: re-read linked `FR-*`/`API-*`/`SCR-*` → implement minimal slice + tests → run build, typecheck, unit/integration/smoke checks (and real browser/device visual check for UI) → mark `T-*` Done in `09-implementation-roadmap.md` → commit checkpoint.
+1. **Create / Update `AGENTS.md` (with user approval)**: Write a concise (<80 lines) repo-root `AGENTS.md` (merging into any existing `AGENTS.md` rather than overwriting) summarizing stack, module boundaries, local run/test/lint commands, and links to `docs/swe/`.
+2. **Repeatable Vertical-Slice Loop**: For each `T-*` task on a clean feature branch: re-read `docs/swe/STATUS.md` and linked `FR-*`/`API-*`/`SCR-*` → implement minimal slice + tests → run build, typecheck, unit/integration/smoke checks (and real browser/device visual check for UI) → mark `T-*` Done in `09-implementation-roadmap.md` *(or `02-roadmap-and-ops.md` for Tier 1)* and update `docs/swe/STATUS.md` → commit checkpoint.
 3. **Anti-Thrash Circuit Breaker**: If the same build, migration, or test failure persists after **2 focused fix attempts**, stop—do not rewrite unrelated code—and report root cause plus 2 concrete options to the user.
 4. **Keep Specs Synced (Delta RFCs)**: Update `docs/swe/` (or open `docs/swe/rfcs/RFC-NNN-<slug>.md` / `ADR-NNN`) immediately if implementation uncovers a necessary design change—never let code and specs silently diverge.
-5. **Staging Gate**: Verify in **Staging** before any production promotion using the Pre-Release Go/No-Go checklist.
+5. **Pre-Production Verification Gate**: Verify via local/preview checks (Tier 1) or Staging Testing Ground (Tier 2/3) using the Pre-Release Go/No-Go checklist before production.
 
 ---
 
 ## 3. Tier Tailoring & Exit Checklist
 
-- **Tier 1**: Compact consistency table, Milestone 0–2 + Launch, 10–25 `T-*` atomic tasks (in `02-roadmap-and-ops.md`).
-- **Tier 2**: Full consistency audit, Milestones 0–4, vertical-slice `T-*` table with test commands, `AGENTS.md` handoff, Go/No-Go gate.
-- **Tier 3**: Parallel workstream dependency graph, explicit security/compliance sign-off gates per milestone, staged rollout & game-day verification tasks.
+- **Tier 1 (Solo / Capstone)**: Compact consistency table, Milestone 0–2 + Launch (local/preview verification), 10–25 `T-*` atomic tasks (in `02-roadmap-and-ops.md`).
+- **Tier 2**: Full consistency audit, Milestones 0–4, vertical-slice `T-*` table with `Owner / Track` & test commands, `AGENTS.md` handoff, Go/No-Go gate.
+- **Tier 3**: Parallel workstream dependency graph, explicit RACI sign-off gates (SecOps, Legal, SRE/DBA) per milestone, staged rollout & game-day verification tasks.
 
 **Phase 6 Exit Checklist:**
-- [ ] All `docs/swe/` files were re-read and audited with zero unresolved blockers, unapproved `OQ-*` items, or Anti-Slop Gate failures.
-- [ ] Roadmap delivers a Working Skeleton + CI/CD + Staging Testing Ground in Milestone 0.
+- [ ] All `docs/swe/` files were re-read and audited (plus `validate_docs.py` passed if Python is available) with zero blockers, unapproved `OQ-*` items, or Anti-Slop failures.
+- [ ] Roadmap delivers a Working Skeleton + CI/CD + pre-prod verification (Staging for Tier 2/3; local/preview for Tier 1) in Milestone 0.
 - [ ] Every atomic `T-*` task links back to spec IDs and specifies an objective verification step.
 - [ ] Human Prerequisites & Secrets Handoff checklist and Slice Execution Loop are ready before Milestone 0 begins.
 - [ ] Ready for user approval to generate `AGENTS.md` and begin Milestone 0 implementation.

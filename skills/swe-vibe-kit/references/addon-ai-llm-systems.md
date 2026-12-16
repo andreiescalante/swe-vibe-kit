@@ -26,6 +26,7 @@ Load this guide **only** when LLMs, RAG, embeddings, or autonomous/tool-using ag
 - **Least-Privilege Tool Execution**: Scope agent tools to the calling user's permissions (BOLA/IDOR still applies); require explicit human confirmation before destructive, financial, or external-messaging tool calls.
 - **PII & Data Governance**: Redact or tokenize sensitive PII before calling external LLM APIs; verify vendor **Zero-Data-Retention (ZDR)** / non-training contractual terms before sending Confidential or Restricted data.
 - **Abuse & Content Safety**: Add input size caps, moderation/safety classifiers where user-generated content is processed, and audit logs recording `prompt_version`, `model`, `tool_calls`, and `user_id` (redacting secrets/PII).
+- **EU AI Act Transparency Duties** *(applicable since Aug 2, 2026; verify scope with counsel)*: Explicitly disclose direct AI interaction where not obvious, mark/watermark synthetic media outputs, and ensure disclosure notices meet accessibility standards.
 
 ## 4. LLM Evals & Regression Gates (Phase 4)
 

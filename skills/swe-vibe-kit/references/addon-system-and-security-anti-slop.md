@@ -1,6 +1,6 @@
 # Add-On: Whole-System & Cybersecurity Anti-Slop
 
-Load **only the section matching your active phase** (`A–B` in Phase 2, `C` in Phase 3, `D` in Phase 4, `E` in Phase 6) so context stays sharp and focused.
+Load **only the section matching your active phase** (`A` in **all phases 0–6**, `B` in Phase 2, `C` in Phase 3, `D` in Phase 4, `E` in Phase 6) so context stays sharp and focused.
 
 ---
 
@@ -19,9 +19,9 @@ Load **only the section matching your active phase** (`A–B` in Phase 2, `C` in
 ## C. Cybersecurity Anti-Slop — Kill Security Theater (Phase 3)
 
 Ban checkbox claims (*"follow OWASP"*, *"encrypt data"*, *"use JWT"*). Every security control must specify **enforcement point + prevented failure mode + negative test**:
-- **AuthN & Sessions**: Never store long-lived JWTs in web `localStorage` (XSS theft); use short-lived access tokens or `HttpOnly; Secure; SameSite` cookies with rotation/revocation and explicit CSRF protection.
+- **AuthN & Sessions**: Never store JWTs or refresh tokens in web `localStorage` (XSS theft); keep short-lived web access tokens **in memory only** paired with `HttpOnly; Secure; SameSite` refresh cookies with rotation/revocation and explicit CSRF protection.
 - **AuthZ & Mass Assignment**: Never rely solely on route middleware; enforce object-level ownership (BOLA/IDOR) and `tenant_id`/RLS at the data-access layer, plus strict field allowlists (never spread raw request bodies into ORM writes).
-- **Input, SSRF & File Uploads**: Treat client validation as UX only; validate strict schemas server-side. On any server-side URL fetch/webhook, block loopback/link-local/metadata/RFC1918 IP ranges (`127.0.0.0/8`, `169.254.169.254`, `10.0.0.0/8`, `172.16.0.0/12`, `192.168.0.0/16`) and DNS rebinding. Verify upload magic bytes, strip EXIF/metadata, and serve uploads from a separate non-cookie domain.
+- **Input, SSRF & File Uploads**: Treat client validation as UX only; validate strict schemas server-side. On any server-side URL fetch/webhook, block private/reserved IPv4 (`0.0.0.0/8`, `127.0.0.0/8`, `10.0.0.0/8`, `100.64.0.0/10`, `169.254.0.0/16`, `172.16.0.0/12`, `192.168.0.0/16`) and IPv6 (`::1`, `fc00::/7`, `fe80::/10`, IPv4-mapped `::ffff:0:0/96`), **re-validate every redirect hop**, and **connect directly to the validated resolved IP** (prevents DNS rebinding). Verify upload magic bytes, strip EXIF/metadata, and serve uploads from a separate non-cookie domain.
 - **Crypto, Secrets & Log Redaction**: Use standard primitives only (Argon2id/scrypt/bcrypt for passwords, CSPRNG tokens, constant-time HMAC compare). Explicitly list fields redacted from logs/traces/Sentry (`Authorization`, cookies, tokens, PII, payment data) and audit client bundles (`NEXT_PUBLIC_*`/`VITE_*`) so secrets never ship to browsers.
 
 ## D. Engineering & QA Anti-Slop (Phase 4)
@@ -32,7 +32,7 @@ Ban checkbox claims (*"follow OWASP"*, *"encrypt data"*, *"use JWT"*). Every sec
 
 ## E. Phase 6 Anti-Slop Audit Gate (6 Pass/Fail Checks)
 
-Verify during Phase 6's Consistency Audit (mark `Pass` or `Fixed` in `09-implementation-roadmap.md`):
+Verify during Phase 6's Consistency Audit (mark `Pass` or `Fixed` in `09-implementation-roadmap.md` or `02-roadmap-and-ops.md` for Tier 1):
 1. **Zero Ungrounded Fabrications**: Unverified library/quota/compliance facts are verified or tagged `[ASSUMPTION]`.
 2. **Zero Hollow Buzzwords**: Every performance, reliability, and security claim binds `mechanism -> numeric bound -> test`.
 3. **Right-Sized Topology**: No unprompted microservices/distributed complexity without an explicit `ADR-*`.

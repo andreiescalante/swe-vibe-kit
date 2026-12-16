@@ -1,27 +1,26 @@
 #!/usr/bin/env python3
-"""Validate SWE Vibe Kit skill structure, links, line budget, and Mermaid blocks."""
+"""Validate SWE Vibe Kit skill structure, links, line budgets, Mermaid, and docs validator."""
 
 from __future__ import annotations
 
 import re
+import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 SKILL_DIR = ROOT / "skills" / "swe-vibe-kit"
 SKILL_MD = SKILL_DIR / "SKILL.md"
 REFS_DIR = SKILL_DIR / "references"
+DOCS_VALIDATOR = SKILL_DIR / "scripts" / "validate_docs.py"
+
+sys.path.insert(0, str(DOCS_VALIDATOR.parent))
+from validate_docs import check_mermaid_block  # noqa: E402
 
 MAX_SKILL_LINES = 140
 MAX_REF_LINES = 140
 MAX_TEMPLATES_LINES = 180
-ALLOWED_MERMAID_TYPES = (
-    "flowchart",
-    "sequenceDiagram",
-    "erDiagram",
-    "stateDiagram-v2",
-    "classDiagram",
-)
 
 LINK_RE = re.compile(r"(?<!!)\[[^\]]+\]\(([^)]+)\)")
 
@@ -33,12 +32,7 @@ def check_frontmatter(text: str, errors: list[str]) -> None:
         errors.append("skills/swe-vibe-kit/SKILL.md: missing opening '---' frontmatter fence.")
         return
 
-    end_idx = None
-    for idx in range(1, len(lines)):
-        if lines[idx].strip() == "---":
-            end_idx = idx
-            break
-
+    end_idx = next((idx for idx in range(1, len(lines)) if lines[idx].strip() == "---"), None)
     if end_idx is None:
         errors.append("skills/swe-vibe-kit/SKILL.md: missing closing '---' frontmatter fence.")
         return
@@ -57,7 +51,6 @@ def check_frontmatter(text: str, errors: list[str]) -> None:
 
     inline_val = desc_match.group(1).strip()
     if inline_val in ("", ">", ">-", "|", "|-"):
-        # Multi-line YAML scalar: ensure at least one indented content line follows.
         desc_line_idx = next(i for i, line in enumerate(fm_lines) if line.startswith("description:"))
         body = []
         for line in fm_lines[desc_line_idx + 1 :]:
@@ -70,7 +63,7 @@ def check_frontmatter(text: str, errors: list[str]) -> None:
 
 
 def check_markdown_file(path: Path, errors: list[str]) -> set[Path]:
-    """Validate code fences, Mermaid diagram headers, and relative links in a Markdown file."""
+    """Validate code fences, Mermaid diagram blocks, and all relative links in a Markdown file."""
     rel_links_resolved: set[Path] = set()
     lines = path.read_text(encoding="utf-8").splitlines()
     rel_display = path.relative_to(ROOT).as_posix()
@@ -98,9 +91,7 @@ def check_markdown_file(path: Path, errors: list[str]) -> set[Path]:
 
             for match in LINK_RE.finditer(line):
                 raw_target = match.group(1).strip().split()[0]
-                if raw_target.startswith(("http://", "https://", "mailto:", "#")):
-                    continue
-                if not raw_target.startswith(("./", "../")):
+                if raw_target.startswith(("http://", "https://", "mailto:", "#", "<")):
                     continue
                 target_path_str = raw_target.split("#", 1)[0]
                 if not target_path_str:
@@ -111,17 +102,14 @@ def check_markdown_file(path: Path, errors: list[str]) -> set[Path]:
                 else:
                     rel_links_resolved.add(resolved)
         else:
-            if fence_match and fence_match.group(1)[0] == fence_char and len(fence_match.group(1)) >= fence_len and not fence_match.group(2).strip():
+            if (
+                fence_match
+                and fence_match.group(1)[0] == fence_char
+                and len(fence_match.group(1)) >= fence_len
+                and not fence_match.group(2).strip()
+            ):
                 if fence_lang == "mermaid":
-                    first_stmt = next(
-                        (ln.strip() for ln in mermaid_lines if ln.strip() and not ln.strip().startswith("%%")),
-                        "",
-                    )
-                    if not any(first_stmt.startswith(t) for t in ALLOWED_MERMAID_TYPES):
-                        errors.append(
-                            f"{rel_display}:{fence_start_line}: unsupported or empty Mermaid diagram '{first_stmt}'. "
-                            f"Allowed: {', '.join(ALLOWED_MERMAID_TYPES)}."
-                        )
+                    check_mermaid_block(rel_display, fence_start_line, mermaid_lines, errors)
                 in_fence = False
                 fence_lang = ""
             elif fence_lang == "mermaid":
@@ -131,6 +119,64 @@ def check_markdown_file(path: Path, errors: list[str]) -> set[Path]:
         errors.append(f"{rel_display}:{fence_start_line}: unclosed code fence.")
 
     return rel_links_resolved
+
+
+def self_test_docs_validator(errors: list[str]) -> None:
+    """Smoke-test validate_docs.py against valid and intentionally broken fixtures."""
+    if not DOCS_VALIDATOR.exists():
+        errors.append("Missing skill script: skills/swe-vibe-kit/scripts/validate_docs.py")
+        return
+
+    with tempfile.TemporaryDirectory() as tmp:
+        tmp_path = Path(tmp)
+
+        valid_dir = tmp_path / "valid"
+        valid_dir.mkdir()
+        (valid_dir / "00-prd.md").write_text(
+            "# PRD\n\n| ID | Title |\n| :--- | :--- |\n| FR-01 | Login |\n\n"
+            "## Open Questions & Assumptions\n\n| ID | Q | Area | Default | Owner | Status |\n"
+            "| :--- | :--- | :--- | :--- | :--- | :--- |\n"
+            "| OQ-01 | Region? | Infra | us-east-1 | Lead | Open |\n",
+            encoding="utf-8",
+        )
+        (valid_dir / "02-arch.md").write_text(
+            "# Arch\n\n| API-ID | Path |\n| :--- | :--- |\n| API-01 | POST /login (FR-01) |\n\n"
+            "```mermaid\nsequenceDiagram\n  Client->>API: Login#59; token\n```\n\n"
+            "```mermaid\nerDiagram\n  USER {\n    uuid id PK\n    varchar(255) email\n  }\n```\n",
+            encoding="utf-8",
+        )
+        res_ok = subprocess.run(
+            [sys.executable, str(DOCS_VALIDATOR), str(valid_dir)],
+            capture_output=True,
+            text=True,
+        )
+        if res_ok.returncode != 0:
+            errors.append(f"validate_docs.py self-test failed on valid fixture: {res_ok.stderr.strip()}")
+
+        broken_dir = tmp_path / "broken"
+        broken_dir.mkdir()
+        (broken_dir / "00-prd.md").write_text(
+            "# PRD\n\n| ID | Title |\n| :--- | :--- |\n| FR-01 | One |\n| FR-01 | Dup |\n\n"
+            "Pending TBD item.\n",
+            encoding="utf-8",
+        )
+        (broken_dir / "02-arch.md").write_text(
+            "Links to API-99.\n\n"
+            "```mermaid\nsequenceDiagram\n  Client->>API: one; two\n```\n\n"
+            "```mermaid\nerDiagram\n  USER {\n    double precision amount\n  }\n```\n",
+            encoding="utf-8",
+        )
+        res_bad = subprocess.run(
+            [sys.executable, str(DOCS_VALIDATOR), str(broken_dir)],
+            capture_output=True,
+            text=True,
+        )
+        if res_bad.returncode == 0:
+            errors.append("validate_docs.py self-test unexpectedly passed on broken fixture.")
+        else:
+            for expected in ("Duplicate definition for FR-01", "Dangling reference to undefined API-99", "raw ';'", "multi-word attribute", "unresolved TBD"):
+                if expected not in res_bad.stderr:
+                    errors.append(f"validate_docs.py self-test missed '{expected}' in broken fixture.")
 
 
 def main() -> int:
@@ -155,6 +201,9 @@ def main() -> int:
         SKILL_MD,
         *sorted(REFS_DIR.glob("*.md")),
     ]
+    evals_md = ROOT / "evals" / "scenarios.md"
+    if evals_md.exists():
+        md_files.append(evals_md)
 
     skill_links: set[Path] = set()
     for md_file in md_files:
@@ -183,6 +232,8 @@ def main() -> int:
                 f"Orphaned reference file not linked from SKILL.md: {ref_file.relative_to(ROOT).as_posix()}"
             )
 
+    self_test_docs_validator(errors)
+
     if errors:
         print("SWE Vibe Kit validation FAILED:", file=sys.stderr)
         for err in errors:
@@ -192,7 +243,7 @@ def main() -> int:
     print(
         f"SWE Vibe Kit validation PASSED: {len(md_files)} markdown files checked, "
         f"{len(ref_files)} references linked, SKILL.md is {skill_line_count}/{MAX_SKILL_LINES} lines, "
-        f"largest reference is {max_ref_name} ({max_ref_seen} lines)."
+        f"largest reference is {max_ref_name} ({max_ref_seen} lines), validate_docs.py self-test OK."
     )
     return 0
 
