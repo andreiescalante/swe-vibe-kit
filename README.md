@@ -22,7 +22,7 @@ Jumping straight from a prompt into application code leads to missing edge cases
 2. **Phases 0–6 — Living Specs in `docs/swe/`** *(Tier 2/3 layout below; Tier 1 uses the Lean 3-File Layout)*:
    - `docs/swe/00-project-charter-and-prd.md` — Idea critique & baseline, goals, non-goals, PRD (`FR`/`NFR`), Build vs. Buy, FinOps, Risk Register (`RSK-*`)
    - `docs/swe/01-ux-hci-and-design.md` — HCI heuristics, navigation maps, user journeys, wireframes or headless CLI/API DX (`SCR-*`), Web Vitals, WCAG 2.2 AA a11y, i18n, resilient UI states
-   - `docs/swe/02-system-and-data-architecture.md` — C4 & sequence diagrams, tech stack, networking, concrete P0 API schemas (`API-*`), multi-tenancy, transactional outbox, webhook replay safety, ERD, zero-downtime migrations & backfills
+   - `docs/swe/02-system-and-data-architecture.md` — C4 & sequence diagrams, tech stack (with Golden-Path defaults), networking, concrete P0 API schemas (`API-*`), multi-tenancy, transactional outbox, webhook replay safety, ERD, zero-downtime migrations & backfills
    - `docs/swe/03-domain-logic-and-math.md` — Business invariants, state machines, discrete math, algorithms, precision & quantitative models
    - `docs/swe/adrs/ADR-NNN-<slug>.md` — Architecture Decision Records
    - `docs/swe/04-security-privacy-and-compliance.md` — STRIDE threat model, IAM, tenant isolation, OWASP / LLM security, secrets, CI/CD OIDC & supply-chain security, privacy & compliance
@@ -30,7 +30,7 @@ Jumping straight from a prompt into application code leads to missing edge cases
    - `docs/swe/06-qa-and-testing-strategy.md` — Manual QA/UAT, Unit & Property-Based (`fast-check`/`Hypothesis`), Integration/API & Isolation tests, Web/Mobile/Desktop E2E, LLM Evals, Smoke/Regression, Load, Security & Test Data
    - `docs/swe/07-environments-cicd-and-release.md` — Isolated testing grounds (Local → PR Preview → Dev → Staging/QA → UAT → Production), IaC/Docker, CI/CD, zero-downtime rollouts, Web, Android (`.apk`/`.aab`), iOS (`.ipa`), Desktop (`.dmg`/MSIX/AppImage), CLI/SDK & Browser Extension publishing
    - `docs/swe/08-operations-maintenance-and-evolution.md` & `docs/swe/runbooks/` — Observability, alerts, operational runbooks, `RPO`/`RTO` DR, maintenance, deprecation & user guides
-   - `docs/swe/09-implementation-roadmap.md` & `AGENTS.md` *(optional handoff)* — Cross-document consistency audit, vertical-slice milestones, dependency graph, atomic `T-*` build tasks, and coding-agent handoff pointer
+   - `docs/swe/09-implementation-roadmap.md` & `AGENTS.md` *(optional handoff)* — Cross-document consistency audit, vertical-slice milestones, dependency graph, atomic `T-*` build tasks, Human Prerequisites & Secrets Handoff, and Slice Execution Loop pointer
    - `docs/swe/rfcs/RFC-NNN-<slug>.md` — Incremental Change RFCs for **Brownfield / Delta Mode**
 
 ---
