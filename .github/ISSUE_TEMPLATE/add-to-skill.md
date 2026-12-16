@@ -1,5 +1,5 @@
 ---
-name: Propose Addition to Vibe SWE Kit
+name: Propose Addition to SWE Vibe Kit
 about: Suggest a new SWE practice, stack guide, compliance module, or template.
 title: "[Addition]: "
 labels: enhancement

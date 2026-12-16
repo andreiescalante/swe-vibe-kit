@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validate Vibe SWE Kit skill structure, links, line budget, and Mermaid blocks."""
+"""Validate SWE Vibe Kit skill structure, links, line budget, and Mermaid blocks."""
 
 from __future__ import annotations
 
@@ -8,7 +8,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-SKILL_DIR = ROOT / "skills" / "vibe-swe-kit"
+SKILL_DIR = ROOT / "skills" / "swe-vibe-kit"
 SKILL_MD = SKILL_DIR / "SKILL.md"
 REFS_DIR = SKILL_DIR / "references"
 
@@ -30,7 +30,7 @@ def check_frontmatter(text: str, errors: list[str]) -> None:
     """Verify SKILL.md starts with valid YAML frontmatter containing name and description."""
     lines = text.splitlines()
     if not lines or lines[0].strip() != "---":
-        errors.append("skills/vibe-swe-kit/SKILL.md: missing opening '---' frontmatter fence.")
+        errors.append("skills/swe-vibe-kit/SKILL.md: missing opening '---' frontmatter fence.")
         return
 
     end_idx = None
@@ -40,19 +40,19 @@ def check_frontmatter(text: str, errors: list[str]) -> None:
             break
 
     if end_idx is None:
-        errors.append("skills/vibe-swe-kit/SKILL.md: missing closing '---' frontmatter fence.")
+        errors.append("skills/swe-vibe-kit/SKILL.md: missing closing '---' frontmatter fence.")
         return
 
     fm_lines = lines[1:end_idx]
     fm_text = "\n".join(fm_lines)
 
     name_match = re.search(r"^name:\s*(.+)$", fm_text, re.MULTILINE)
-    if not name_match or name_match.group(1).strip().strip("\"'") != "vibe-swe-kit":
-        errors.append("skills/vibe-swe-kit/SKILL.md: frontmatter must specify 'name: vibe-swe-kit'.")
+    if not name_match or name_match.group(1).strip().strip("\"'") != "swe-vibe-kit":
+        errors.append("skills/swe-vibe-kit/SKILL.md: frontmatter must specify 'name: swe-vibe-kit'.")
 
     desc_match = re.search(r"^description:\s*(.*)$", fm_text, re.MULTILINE)
     if not desc_match:
-        errors.append("skills/vibe-swe-kit/SKILL.md: frontmatter must include 'description'.")
+        errors.append("skills/swe-vibe-kit/SKILL.md: frontmatter must include 'description'.")
         return
 
     inline_val = desc_match.group(1).strip()
@@ -66,7 +66,7 @@ def check_frontmatter(text: str, errors: list[str]) -> None:
             if line.strip():
                 body.append(line.strip())
         if not body:
-            errors.append("skills/vibe-swe-kit/SKILL.md: frontmatter 'description' is empty.")
+            errors.append("skills/swe-vibe-kit/SKILL.md: frontmatter 'description' is empty.")
 
 
 def check_markdown_file(path: Path, errors: list[str]) -> set[Path]:
@@ -146,7 +146,7 @@ def main() -> int:
     check_frontmatter(skill_text, errors)
     if skill_line_count > MAX_SKILL_LINES:
         errors.append(
-            f"skills/vibe-swe-kit/SKILL.md: {skill_line_count} lines exceeds progressive-disclosure limit of {MAX_SKILL_LINES}."
+            f"skills/swe-vibe-kit/SKILL.md: {skill_line_count} lines exceeds progressive-disclosure limit of {MAX_SKILL_LINES}."
         )
 
     md_files = [
@@ -184,13 +184,13 @@ def main() -> int:
             )
 
     if errors:
-        print("Vibe SWE Kit validation FAILED:", file=sys.stderr)
+        print("SWE Vibe Kit validation FAILED:", file=sys.stderr)
         for err in errors:
             print(f"  - {err}", file=sys.stderr)
         return 1
 
     print(
-        f"Vibe SWE Kit validation PASSED: {len(md_files)} markdown files checked, "
+        f"SWE Vibe Kit validation PASSED: {len(md_files)} markdown files checked, "
         f"{len(ref_files)} references linked, SKILL.md is {skill_line_count}/{MAX_SKILL_LINES} lines, "
         f"largest reference is {max_ref_name} ({max_ref_seen} lines)."
     )
