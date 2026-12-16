@@ -29,7 +29,7 @@
 
 ### 1.5 Network, Infrastructure & CI/CD Supply-Chain Security
 - **Edge & Network**: WAF rules, per-IP and per-tenant rate limiting, DDoS mitigation, least-privilege IAM roles and firewall/security-group rules.
-- **App Supply Chain**: Lockfiles & pinned dependency versions, automated **SCA** vulnerability scanning (Dependabot/Snyk/Trivy), minimal container base images + scanning, **SBOM** generation for Tier 2/3.
+- **App Supply Chain**: Vet maintenance health, security track record, and transitive footprint before adding libraries (reject abandoned/unmanaged packages); enforce lockfiles & pinned versions, automated **SCA** vulnerability scanning (Dependabot/Snyk/Trivy), minimal container base images + scanning, and **SBOM** generation for Tier 2/3.
 - **CI/CD Pipeline Security**: Keyless **OIDC** federation for cloud deployments (avoid long-lived static cloud keys in CI secrets), pin third-party GitHub Actions to full commit SHAs, least-privilege `GITHUB_TOKEN`, and isolate untrusted fork PR previews from production/staging secrets.
 
 ### 1.6 Privacy, Legal & Regulatory Compliance

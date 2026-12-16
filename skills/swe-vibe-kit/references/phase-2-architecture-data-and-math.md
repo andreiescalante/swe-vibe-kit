@@ -23,6 +23,7 @@ Provide at minimum:
   - *Web Full-Stack*: TypeScript monorepo or full-stack framework (e.g., Next.js or React/Vite + Node/FastAPI), managed Postgres + typed ORM/query builder (Prisma/Drizzle/SQLAlchemy), managed Auth & object storage.
   - *Cross-Platform Mobile*: React Native + Expo (cloud EAS builds) or Flutter sharing the same backend API; choose native Swift/Kotlin only when deep OS/hardware APIs demand it.
 - Cover frontend, mobile/desktop (native vs. cross-platform), backend/API, database, cache, queue, search, storage, AI/LLM SDKs (if applicable), and third-party SDKs.
+- **Essential-Only Dependencies**: Default to stdlib/platform-native APIs; justify every non-trivial third-party package/SDK, prefer actively maintained libraries with shallow transitive trees, and avoid duplicate or unmaintained wrappers (especially for mobile builds).
 - Write an **ADR** (`docs/swe/adrs/ADR-001-...md`) for every major architectural decision (e.g., monolith vs. microservices, SQL vs. NoSQL, native vs. cross-platform, sync vs. async processing).
 
 ### 3. Networking & Infrastructure Topology

@@ -62,6 +62,7 @@ Provide a Mermaid `flowchart LR` for the full pipeline:
   - **Semantic Versioning (`MAJOR.MINOR.PATCH`)** + monotonically increasing build numbers (`versionCode` / `CFBundleVersion`).
   - OTA updates (for React Native/Expo/Capacitor where store rules allow—JS/assets only, never native binary changes).
   - **Minimum Supported Version / Force-Update Gate**: Remote config check prompting or forcing upgrade when an old build has a critical security fix or breaking API change.
+  - **Web Bundle & Mobile Binary Size Budgets**: Enforce explicit CI size budgets for web JS bundles and Android `.aab`/`.apk` & iOS `.ipa` binaries (audit duplicate native SDKs, unused assets/locales, and transitive package weight before release).
 - **Desktop Applications** *(if desktop in scope, else `N/A`)*:
   - **macOS**: Signed `.app`/`.dmg`/`.pkg` with Apple Developer ID + **notarization** (`notarytool`) + hardened runtime.
   - **Windows**: **Azure Artifact Signing** (formerly Trusted Signing) or Authenticode with consistent publisher identity + timestamping (note EV certificates no longer bypass SmartScreen instantly—reputation builds over downloads, or distribute via Microsoft Store MSIX).
