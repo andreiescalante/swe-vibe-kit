@@ -47,10 +47,10 @@ Provide a Mermaid `flowchart LR` for the full pipeline:
 - **Android Mobile Apps (`.apk` / `.aab`)**:
   - Build **`.apk`** for direct QA sideloading/testing and signed **`.aab`** (Android App Bundle) for Google Play.
   - Upload key + Google Play App Signing (store keystore securely in CI secrets, never in repo).
-  - Google Play Console release tracks: **Internal Testing → Closed Beta → Open Beta → Production** (staged rollout percentage + crash-rate halt).
+  - Google Play Console release tracks: **Internal Testing → Closed Beta → Open Beta → Production** (staged rollout percentage + crash-rate halt; note new personal Play Console accounts require a closed-beta period—e.g., 12+ opted-in testers for 14 continuous days—before Production access).
   - Play Console Data Safety form, target API level compliance, ProGuard/R8 shrinking + mapping file upload.
 - **iOS Mobile Apps (`.ipa`)**:
-  - Build signed **`.ipa`** via Xcode Cloud / Fastlane / EAS; manage distribution certificates & provisioning profiles (`match` or cloud-managed).
+  - Build signed **`.ipa`** via Xcode Cloud / Fastlane / EAS; manage distribution certificates & provisioning profiles (`match` or cloud-managed). *(Windows/Linux builders cannot compile `.ipa` locally and must use cloud CI such as Expo EAS Build, Xcode Cloud, or Codemagic.)*
   - Distribution flow: **TestFlight Internal → TestFlight External Beta → App Store Review → Phased Release**.
   - App Store Connect checklist: Privacy Manifest (`PrivacyInfo.xcprivacy`), App Privacy nutrition labels, screenshots, review demo credentials, export compliance.
 - **Mobile Store Policy & Monetization Traps** *(if Android/iOS in scope)*:

@@ -53,7 +53,7 @@ Assign IDs (`NFR-01`, `NFR-02`, ...) with measurable numbers:
 - Monthly cost estimate table across **Dev/Staging**, **Launch (e.g., 1k users)**, and **Scale (e.g., 50k users)** covering compute, database, storage/bandwidth, third-party/LLM token budgets (if AI/LLM is in scope), and app store fees.
 
 ### 2.8 Feasibility, Constraints & Risk Register
-- Technical, budget, timeline, legal, and third-party constraints.
+- Technical, budget, timeline, legal, and third-party constraints (if mobile is in scope, flag store enrollment lead times, macOS/cloud CI needed to build iOS `.ipa` from Windows/Linux, and Google Play new-account closed-testing lead times early).
 - Risk Register table with canonical IDs: `RSK-ID (RSK-01...) | Risk | Category | Likelihood | Impact | Mitigation / Contingency`.
 
 ### 2.9 Open Questions & Assumptions

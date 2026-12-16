@@ -45,12 +45,17 @@ Break milestones into small, independently verifiable tasks using canonical `T-0
 - Table: `Task ID (T-01...) | Milestone | Title | Linked Specs (FR/NFR/API/ADR) | Files / Components | Verification Command or Test | Status`
 - Each task should be completable in one focused work session and have an explicit objective verification check (test command, migration run, curl/API check, or E2E spec).
 
-### 2.5 Build Execution Protocol (AI Handoff Rules)
+### 2.5 Human Prerequisites & Secrets Handoff
+Generate a plain-English checklist before **Milestone 0** and **Milestone 3** covering tasks only a human can perform:
+- **Accounts & Consoles**: Exact third-party accounts to create (hosting, managed DB, auth, payments, Apple Developer / Google Play Console) and cloud iOS build setup if developing on Windows/Linux.
+- **Secrets Placement**: Exact env/secret variable names to add in `.env.local` or CI/CD secrets—explicitly instruct the user **never to paste API keys or secrets into chat**.
+
+### 2.6 Build Execution & Slice Verification Loop
 Define how implementation proceeds after the user approves the roadmap:
 1. **Create / Update `AGENTS.md` (with user approval)**: Write a concise (<80 lines) repo-root `AGENTS.md` summarizing chosen stack, module boundaries, local run/test/lint commands, and links to `docs/swe/` so future agent sessions stay spec-grounded.
-2. **One Vertical Slice at a Time**: Work one `T-*` task/slice at a time on a clean feature branch.
-3. **Test-Driven / Spec-Driven Execution**: Write or update tests alongside the implementation, referencing the exact `FR-*` / `API-*` / `ADR-*`.
-4. **Keep Specs Synced (Delta RFCs)**: Update `docs/swe/` (or open a `docs/swe/rfcs/RFC-NNN-<slug>.md` / `ADR-NNN`) immediately if implementation uncovers a necessary design change—never let code and specs silently diverge.
+2. **Repeatable Vertical-Slice Loop**: For each `T-*` task on a clean feature branch: re-read linked `FR-*`/`API-*`/`SCR-*` → implement minimal slice + tests → run build, typecheck, unit/integration/smoke checks (and real browser/device visual check for UI) → mark `T-*` Done in `09-implementation-roadmap.md` → commit checkpoint.
+3. **Anti-Thrash Circuit Breaker**: If the same build, migration, or test failure persists after **2 focused fix attempts**, stop—do not rewrite unrelated code—and report root cause plus 2 concrete options to the user.
+4. **Keep Specs Synced (Delta RFCs)**: Update `docs/swe/` (or open `docs/swe/rfcs/RFC-NNN-<slug>.md` / `ADR-NNN`) immediately if implementation uncovers a necessary design change—never let code and specs silently diverge.
 5. **Staging Gate**: Verify in **Staging** before any production promotion using the Pre-Release Go/No-Go checklist.
 
 ---
@@ -65,4 +70,5 @@ Define how implementation proceeds after the user approves the roadmap:
 - [ ] All `docs/swe/` files were re-read and audited with zero unresolved blockers, unapproved `OQ-*` items, or Anti-Slop Gate failures.
 - [ ] Roadmap delivers a Working Skeleton + CI/CD + Staging Testing Ground in Milestone 0.
 - [ ] Every atomic `T-*` task links back to spec IDs and specifies an objective verification step.
+- [ ] Human Prerequisites & Secrets Handoff checklist and Slice Execution Loop are ready before Milestone 0 begins.
 - [ ] Ready for user approval to generate `AGENTS.md` and begin Milestone 0 implementation.

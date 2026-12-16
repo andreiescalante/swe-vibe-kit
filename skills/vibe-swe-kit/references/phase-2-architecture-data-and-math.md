@@ -19,6 +19,9 @@ Provide at minimum:
 
 ### 2. Tech Stack, Frameworks & ADRs
 - Table of chosen layers: `Layer | Choice | Version/Runtime | Rationale | ADR Link`.
+- **Default Golden-Path Heuristic (when user has no preference)**: Prefer boring, well-supported stacks over exotic mixes, and confirm with the user before writing schemas:
+  - *Web Full-Stack*: TypeScript monorepo or full-stack framework (e.g., Next.js or React/Vite + Node/FastAPI), managed Postgres + typed ORM/query builder (Prisma/Drizzle/SQLAlchemy), managed Auth & object storage.
+  - *Cross-Platform Mobile*: React Native + Expo (cloud EAS builds) or Flutter sharing the same backend API; choose native Swift/Kotlin only when deep OS/hardware APIs demand it.
 - Cover frontend, mobile/desktop (native vs. cross-platform), backend/API, database, cache, queue, search, storage, AI/LLM SDKs (if applicable), and third-party SDKs.
 - Write an **ADR** (`docs/swe/adrs/ADR-001-...md`) for every major architectural decision (e.g., monolith vs. microservices, SQL vs. NoSQL, native vs. cross-platform, sync vs. async processing).
 
