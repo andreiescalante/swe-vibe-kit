@@ -15,6 +15,7 @@ Load **only the section matching your active phase** (`A` in **all phases 0–6*
 - **No Premature Distributed Complexity**: Reject unprompted microservices, Kafka, Kubernetes, GraphQL federation, or active-active multi-region for Tier 1 / early Tier 2 unless an explicit scaling or org-boundary constraint justifies an `ADR-*`. Default to a modular monolith + managed Postgres/queue.
 - **No Ghost Diagram Boxes**: Every component in C4/sequence diagrams must specify protocol, timeout budget, retry/DLQ policy, circuit breaker/fallback, and failure behavior. Never draw a cache or queue without invalidation and failure rules.
 - **Server-Authoritative & Lifecycle-Complete**: Never trust client-supplied prices, discounts, roles, quotas, or `tenant_id`; reject untyped `any` P0 API payloads, unindexed hot queries, and happy-path-only designs that omit edits, deletes, retries, and concurrent double-submits.
+- **Minimal & Vetted Dependencies**: Prefer built-in standard-library and platform-native APIs (`fetch`, `Intl`, `crypto`, OS UI primitives) over third-party packages for trivial helpers; install only essential, actively maintained dependencies with shallow transitive trees to prevent mobile binary bloat (`.apk`/`.aab`/`.ipa`) and supply-chain CVEs.
 
 ## C. Cybersecurity Anti-Slop — Kill Security Theater (Phase 3)
 
@@ -35,7 +36,7 @@ Ban checkbox claims (*"follow OWASP"*, *"encrypt data"*, *"use JWT"*). Every sec
 Verify during Phase 6's Consistency Audit (mark `Pass` or `Fixed` in `09-implementation-roadmap.md` or `02-roadmap-and-ops.md` for Tier 1):
 1. **Zero Ungrounded Fabrications**: Unverified library/quota/compliance facts are verified or tagged `[ASSUMPTION]`.
 2. **Zero Hollow Buzzwords**: Every performance, reliability, and security claim binds `mechanism -> numeric bound -> test`.
-3. **Right-Sized Topology**: No unprompted microservices/distributed complexity without an explicit `ADR-*`.
+3. **Right-Sized Topology**: No unprompted microservices/distributed complexity without an explicit `ADR-*`, and lean, actively maintained dependencies (no redundant SDK/package bloat).
 4. **Zero Security Theater**: AuthN storage, data-layer IDOR/RLS, field allowlists, SSRF IP/DNS blocks, and log redaction are concrete.
 5. **Negative & Failure Tests Present**: QA strategy includes abuse, isolation, replay, and dependency-timeout tests.
 6. **Zero UI Slop *(if UI in scope)***: Committed design direction, honest charts, mobile/touch hygiene, and worst-case Break-UI coverage are present.
