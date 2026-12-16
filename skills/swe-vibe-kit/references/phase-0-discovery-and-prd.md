@@ -2,6 +2,8 @@
 
 **Output file:** `docs/swe/00-project-charter-and-prd.md` *(Tier 1 Lean Layout: `docs/swe/00-prd-and-flows.md`)*
 
+> **Grounding Rule**: Apply [System & Security Anti-Slop](./addon-system-and-security-anti-slop.md) Section **A**—tag unverified cloud pricing, market figures, and NFR benchmarks as `[ASSUMPTION — verify before Milestone 0]`.
+
 ## 1. Idea Critique & Expansion Protocol
 
 Before writing requirements, act as a principal product manager and systems architect reviewing the user's raw idea—never blindly validate it:
@@ -9,7 +11,7 @@ Before writing requirements, act as a principal product manager and systems arch
 1. **Restate & Sharpen**: Summarize the core problem, target audience, and proposed solution in 3–5 crisp sentences.
 2. **Brownfield As-Is Baseline (if existing codebase)**: Summarize existing stack, schemas, CI/CD, and constraints observed in the repo, separating *as-is* from *proposed*.
 3. **Challenge Weak Assumptions (Red-Flag Lenses)**: Surface at least 3 concrete weaknesses across:
-   - *Feature vs. Product check*: Is this a standalone product or a thin wrapper/feature an incumbent already ships?
+   - *Feature vs. Product check* *(for student/research capstones: swap for Research/Novelty Scope & Fixed-Semester Cut)*: Is this a standalone product or a thin wrapper/feature an incumbent already ships?
    - *Cold-start / distribution reality*: Where does initial data, liquidity, or user adoption come from on day one?
    - *10x scale or hostile-user failure mode*: What breaks first under abuse, bad inputs, or latency spikes?
 4. **Surface Unmentioned Complexity**: Flag operational realities omitted by the user (onboarding, multi-tenancy/isolation, permissions/roles, notifications, audit logs, billing/refunds, data import/export, admin tooling).
@@ -50,7 +52,7 @@ Assign IDs (`NFR-01`, `NFR-02`, ...) with measurable numbers:
 
 ### 2.7 Build vs. Buy Analysis & FinOps Cost Estimation
 - Table comparing custom build vs. managed/OSS solutions for non-core capabilities (Auth, Payments, Email/SMS, Search, Storage, Analytics, AI APIs).
-- Monthly cost estimate table across **Dev/Staging**, **Launch (e.g., 1k users)**, and **Scale (e.g., 50k users)** covering compute, database, storage/bandwidth, third-party/LLM token budgets (if AI/LLM is in scope), and app store fees.
+- Monthly cost estimate table across **Dev/Staging** *(or **$0 Free-Tier / Demo** for student capstones/MVPs)*, **Launch (e.g., 1k users)**, and **Scale (e.g., 50k users)** covering compute, database, storage/bandwidth, third-party/LLM token budgets (if AI/LLM is in scope), and app store fees.
 
 ### 2.8 Feasibility, Constraints & Risk Register
 - Technical, budget, timeline, legal, and third-party constraints (if mobile is in scope, flag store enrollment lead times, macOS/cloud CI needed to build iOS `.ipa` from Windows/Linux, and Google Play new-account closed-testing lead times early).
@@ -63,9 +65,9 @@ Assign IDs (`NFR-01`, `NFR-02`, ...) with measurable numbers:
 
 ## 3. Tier Tailoring
 
-- **Tier 1 (Solo MVP)**: Keep personas, NFRs, and FinOps concise (1–2 tables total); focus sharply on Idea Critique, P0 `FR`s, explicit Non-Goals, and top 5 `RSK-*` items (write into `00-prd-and-flows.md`).
+- **Tier 1 (Solo MVP / Capstone)**: Keep personas, NFRs, and `$0` Free-Tier FinOps concise (1–2 tables total); focus sharply on Idea Critique, P0 `FR`s, explicit Non-Goals, seeded demo personas/data (for capstones), and top 5 `RSK-*` items (write into `00-prd-and-flows.md`).
 - **Tier 2 (Production App)**: Include full `FR`/`NFR` IDs, Build vs. Buy table, FinOps tiers, tenancy expectations, and complete Risk Register.
-- **Tier 3 (Enterprise / Regulated)**: Add formal SLA/SLO error budgets, regulatory/audit stakeholder sign-offs, and multi-quarter release horizons.
+- **Tier 3 (Enterprise / Regulated)**: Add formal SLA/SLO error budgets, RACI stakeholder sign-offs (Product, SecOps, Legal, SRE/DBA), and multi-quarter release horizons.
 
 ## 4. Phase 0 Exit Checklist
 

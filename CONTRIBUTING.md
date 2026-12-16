@@ -7,7 +7,7 @@ Thanks for wanting to improve **SWE Vibe Kit**! Every proposed change is submitt
 1. **Open an Issue (Optional for Small Fixes)**: For large new sections or workflow changes, open an issue first using our issue templates so we can align on scope.
 2. **Fork & Branch**: Fork the repository and create a short-lived branch off `main` (e.g., `feat/add-rust-testing-matrix` or `fix/mermaid-quoting`).
 3. **Edit Cleanly**: Follow the authoring standards below.
-4. **Validate Locally**: Run `python scripts/validate_skill.py` from the repository root and confirm all checks pass.
+4. **Validate Locally**: Run `python scripts/validate_skill.py` from the repository root (checks skill structure, line limits, links, Mermaid syntax, and self-tests [`validate_docs.py`](./skills/swe-vibe-kit/scripts/validate_docs.py)) and review [`evals/scenarios.md`](./evals/scenarios.md) when changing workflow behavior.
 5. **Open a Pull Request**: Fill out the PR template explaining *what* changed, *why*, and *how* it improves the workflow.
 
 ## Skill Authoring Standards

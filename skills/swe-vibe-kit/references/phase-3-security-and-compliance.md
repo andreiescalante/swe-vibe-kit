@@ -13,7 +13,7 @@
 ### 1.2 Identity, Access Management (IAM) & Multi-Tenant Isolation
 - **Authentication (AuthN)**: Strategy (OAuth 2.0 / OIDC, passkeys/WebAuthn, email+password with Argon2id/bcrypt, MFA/TOTP), account lockout, brute-force protection, email verification, password reset token expiry.
 - **Session & Token Lifecycle**: Access token TTL (short-lived), refresh token rotation & revocation, secure cookie flags (`HttpOnly`, `Secure`, `SameSite`) vs. mobile/desktop secure enclave (Keychain/Keystore/DPAPI).
-- **Authorization (AuthZ) & Multi-Tenancy**: RBAC / ABAC / ReBAC policy model, default-deny enforcement, **BOLA/IDOR** prevention (object-level ownership checks on every query/mutation), and **Multi-Tenant Isolation** (`tenant_id` scoping enforced at DB/RLS and service layers—never trust client-supplied `tenant_id`).
+- **Authorization (AuthZ) & Multi-Tenancy**: RBAC / ABAC / ReBAC policy model, default-deny enforcement, **BOLA/IDOR** prevention (object-level ownership checks on every query/mutation), and **Multi-Tenant Isolation** (`tenant_id` scoping enforced at DB/RLS and service layers—never trust client-supplied `tenant_id`). For **Tier 3 Enterprise**, add **SSO (SAML 2.0 / OIDC) + SCIM provisioning** and **JIT / break-glass privileged admin access** with mandatory audit logs.
 
 ### 1.3 Application, API & AI Security (OWASP Top 10 / ASVS)
 - Strict schema validation at all boundaries (body, query, path, headers, file uploads).
@@ -33,7 +33,10 @@
 - **CI/CD Pipeline Security**: Keyless **OIDC** federation for cloud deployments (avoid long-lived static cloud keys in CI secrets), pin third-party GitHub Actions to full commit SHAs, least-privilege `GITHUB_TOKEN`, and isolate untrusted fork PR previews from production/staging secrets.
 
 ### 1.6 Privacy, Legal & Regulatory Compliance
-- **User Privacy & Data Rights**: Privacy Policy & Terms of Service checklist, cookie/consent handling, **GDPR / CCPA** self-service data export and account deletion/anonymization workflows.
+> **Compliance Honesty Boundary**: Document *engineering readiness controls* only—never claim legal certification or cite unverified statutory/standard clause numbers without `[VERIFY WITH LEGAL / AUDITOR]`.
+
+- **User Privacy, Data Rights & Local Laws**: Privacy Policy & Terms of Service checklist, cookie/consent handling, **GDPR / CCPA** self-service data export and account deletion/anonymization workflows, **Data Residency / Region Pinning**, **Breach-Notification Deadlines** (e.g., GDPR 72h; verify local law), and check **applicable regional privacy laws beyond GDPR/CCPA** (e.g., UK GDPR, LGPD, PIPEDA, PDPA, Philippines DPA).
+- **AI & Accessibility Duties**: **EU AI Act transparency duties** (applicable since Aug 2, 2026—AI interaction disclosure & synthetic output marking) and **European Accessibility Act (EAA)** where serving EU users.
 - **Domain Regulations** (mark `N/A` if not triggered, otherwise specify controls):
   - Payments: **PCI-DSS** (use Stripe/Adyen hosted fields/elements so raw PAN never touches backend servers).
   - Healthcare: **HIPAA** (BAA, PHI isolation, audit trails).

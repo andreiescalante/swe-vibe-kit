@@ -5,6 +5,8 @@
 - `docs/swe/08-operations-maintenance-and-evolution.md` *(Tier 1: concise ops section inside `02-roadmap-and-ops.md`)*
 - `docs/swe/runbooks/<alert-or-scenario>.md` *(Tier 2/3, using runbook template in `./templates-index.md`)*
 
+> **Grounding Rule**: Apply [System & Security Anti-Slop](./addon-system-and-security-anti-slop.md) Section **A**—verify store policies, quotas, and OS signing limits or tag `[ASSUMPTION]`.
+
 ---
 
 ## Part A: `07-environments-cicd-and-release.md`
@@ -55,14 +57,14 @@ Provide a Mermaid `flowchart LR` for the full pipeline:
   - App Store Connect checklist: Privacy Manifest (`PrivacyInfo.xcprivacy`), App Privacy nutrition labels, screenshots, review demo credentials, export compliance.
 - **Mobile Store Policy & Monetization Traps** *(if Android/iOS in scope)*:
   - Digital goods/subscriptions must comply with Apple StoreKit / Google Play Billing IAP rules (or approved external-purchase entitlements).
-  - Apps offering account creation **must** provide in-app self-service account deletion (mandatory for App Store approval).
+  - Apps offering account creation **must** provide **both** in-app self-service account deletion (mandatory for App Store & Play) **and a public web URL** where users can request account and data deletion (submitted in Google Play's Data safety form).
 - **Versioning & Mobile Update Governance**:
   - **Semantic Versioning (`MAJOR.MINOR.PATCH`)** + monotonically increasing build numbers (`versionCode` / `CFBundleVersion`).
   - OTA updates (for React Native/Expo/Capacitor where store rules allow—JS/assets only, never native binary changes).
   - **Minimum Supported Version / Force-Update Gate**: Remote config check prompting or forcing upgrade when an old build has a critical security fix or breaking API change.
 - **Desktop Applications** *(if desktop in scope, else `N/A`)*:
   - **macOS**: Signed `.app`/`.dmg`/`.pkg` with Apple Developer ID + **notarization** (`notarytool`) + hardened runtime.
-  - **Windows**: Authenticode EV/OV or Azure Trusted Signing for `.exe`/`.msi`/`MSIX` to avoid SmartScreen warnings.
+  - **Windows**: **Azure Artifact Signing** (formerly Trusted Signing) or Authenticode with consistent publisher identity + timestamping (note EV certificates no longer bypass SmartScreen instantly—reputation builds over downloads, or distribute via Microsoft Store MSIX).
   - **Linux**: `AppImage` / `Flatpak` / `.deb` / `.rpm` checksums; signed auto-update channels (Electron/Tauri/Sparkle).
 - **CLI, SDK & Package Registries** *(if library/CLI/API SDK in scope, else `N/A`)*:
   - Automated tag-triggered publishing to npm / PyPI / crates.io / container registries with **OIDC Trusted Publishing**, build provenance/attestations, and strict SemVer compatibility checks.
@@ -109,12 +111,12 @@ Provide a Mermaid `flowchart LR` for the full pipeline:
 
 ## Tier Tailoring & Exit Checklist
 
-- **Tier 1**: Local + Staging + Prod, automated CI/CD deploy, basic health checks & error tracking (Sentry), automated DB backups, simple release checklist (in `02-roadmap-and-ops.md`).
+- **Tier 1 (Solo / Capstone)**: Local Docker/seeds + free-tier preview URL + Prod, automated CI deploy, basic health checks & error tracking (Sentry), automated DB backups, simple release checklist (in `02-roadmap-and-ops.md`).
 - **Tier 2**: Full testing grounds (PR preview, Dev, Staging, UAT/TestFlight/Play tracks), zero-downtime rollouts, platform release specs, observability + `runbooks/` + restore drills.
-- **Tier 3**: Multi-region DR (`RPO`/`RTO`), canary automation, SLO burn-rate paging, formal incident command, quarterly game-day/chaos & restore drills.
+- **Tier 3**: Multi-region DR (`RPO`/`RTO`), canary automation, SLO burn-rate paging, formal incident command, change-freeze/CAB windows, private registries/egress proxies, and quarterly game-day/chaos & restore drills.
 
 **Phase 5 Exit Checklist:**
-- [ ] Every update passes through an isolated Staging / QA testing ground before reaching users.
+- [ ] Every update passes through pre-production verification (isolated Staging Testing Ground for Tier 2/3; local Docker + preview URL for Tier 1) before reaching live users.
 - [ ] Rollout, downtime communication, and rollback procedures are documented and compatible with DB migrations.
 - [ ] All target platforms (Web, Android, iOS, Desktop, CLI/SDK, Browser Extension) have concrete build, signing, policy, and publishing steps.
 - [ ] Observability, RPO/RTO backups, `runbooks/`, maintenance cadences, and `OQ-*` items are defined.

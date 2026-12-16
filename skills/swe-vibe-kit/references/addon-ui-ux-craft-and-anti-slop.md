@@ -9,7 +9,7 @@ Load this guide in **Phase 1** (and reference its checklists in **Phases 4 & 6**
 ## 1. Visual Direction & AI-Slop Hard Ban List
 
 Reject default "AI-generated" UI fingerprints before writing wireframes or tokens:
-- **Banned Visuals & Emoji Chrome**: Unmotivated purple/indigo-to-cyan gradients, neon glows on pitch-black `#000000`, glassmorphism stacked over busy backgrounds, generic Inter/Roboto-only flat card grids, decorative 3-column icon-in-circle bento filler, meaningless pulsing status dots, fake vanity stats/testimonials, and **raw Unicode emojis (`🚀`, `✨`, `🔥`, `✅`) used as UI icons, nav items, buttons, bullets, section headers, or empty states** (allow emojis only inside user-generated content/reactions).
+- **Banned Visuals & Emoji Chrome**: Unmotivated purple/indigo-to-cyan gradients, neon glows on pitch-black `#000000`, glassmorphism stacked over busy backgrounds, generic Inter/Roboto-only flat card grids *(unless mandated by an existing corporate/enterprise design system or native OS fonts like SF Pro / Roboto)*, decorative 3-column icon-in-circle bento filler, meaningless pulsing status dots, fake vanity stats/testimonials, and **raw Unicode emojis (`🚀`, `✨`, `🔥`, `✅`) used as UI icons, nav items, buttons, bullets, section headers, or empty states** (allow emojis only inside user-generated content/reactions).
 - **Icons & Brand Logos**:
   - **One Cohesive Vector Icon System**: Commit to a single SVG/platform family (e.g., Lucide, Phosphor, Heroicons, SF Symbols on iOS, Material Symbols on Android) with consistent stroke weight, optical sizing (`16/20/24px`), `currentColor` inheritance, and a11y (`aria-hidden="true"` decorative; `aria-label` when icon-only)—never mix mismatched icon packs.
   - **Proper Logos & Brand Marks**: Use crisp vector SVGs (or platform-native app icons) with defined clear space, light/dark polarity variants, and full `favicon`/`apple-touch-icon`/app-icon assets—never use an emoji as a logo, stretch raster PNGs, or distort third-party partner marks.
@@ -19,10 +19,10 @@ Reject default "AI-generated" UI fingerprints before writing wireframes or token
   - **Typography**: Deliberate heading/body/mono pairing with clear hierarchy and `font-variant-numeric: tabular-nums` for numbers, KPIs, prices, and tables.
   - **Rhythm & Focus**: Strict `4px`/`8px` spacing scale, one primary action per view, and 1–2 signature product moments instead of noisy decoration everywhere.
 
-## 2. Modern Web Platform Craft (No Obsolete Hacks)
+## 2. Modern Web & Mobile Platform Craft (No Obsolete Hacks)
 
-- **Native Overlays**: Prefer semantic `<dialog>` (`showModal()`) and the Popover API (`popover`, `::backdrop`) with built-in Escape/focus handling over brittle custom `z-index` div overlays.
-- **Responsive Layouts & Sizing**: Use CSS Container Queries (`@container`) alongside viewport breakpoints; use `dvh`/`svh` instead of `100vh` (avoids mobile address-bar clipping); use modern CSS custom properties, `color-mix()`, and `light-dark()`.
+- **Web Overlays & Layouts**: Prefer semantic `<dialog>` (`showModal()`) and the Popover API (`popover`, `::backdrop`) over custom `z-index` divs; use CSS Container Queries (`@container`), `dvh`/`svh` instead of `100vh`, `color-mix()`, and `light-dark()`. *(Mark Web CSS rules `N/A` for native mobile-only apps.)*
+- **Mobile Native Equivalents**: Use platform-native sheets/modals, safe-area layout views, and 60/120fps native/Reanimated driver transitions.
 - **Motion & Asset Discipline**: Animate composite-only properties (`transform`, `opacity`) and honor `prefers-reduced-motion`; set explicit `width`/`height` on media (zero CLS), `fetchpriority="high"` on the LCP hero, and `loading="lazy"` below the fold.
 
 ## 3. Native-Feeling Mobile Web & App Ergonomics
@@ -50,7 +50,7 @@ Every `P0` screen must document how layout and components survive worst-case dat
 
 **UI Craft & Anti-Slop Checklist:**
 - [ ] Committed domain palette, typography (`tabular-nums`), single vector icon/logo system, and zero emoji UI chrome, banned AI-slop visuals, or cliché copy.
-- [ ] Uses native `<dialog>`/Popover, `dvh`, `@container`, and composite-only `prefers-reduced-motion` transitions.
+- [ ] Web UI uses native `<dialog>`/Popover, `dvh`, `@container` (or Mobile Native sheets/safe-area views), plus reduced-motion transitions.
 - [ ] Touch/hover gated (`hover: hover`), `>= 16px` inputs, safe-area insets, and `>= 44x44pt` / `48x48dp` tap targets.
 - [ ] Dashboards/charts label units/baselines with zero truncated bar axes or unlabeled metrics.
 - [ ] Every P0 screen survives worst-case Break-UI data (`320px`, 60-char unbreakable strings, 0 and 10k items) and passes a real browser/device review.

@@ -36,7 +36,7 @@ Table of every screen, view, or DX surface using canonical IDs (`SCR-01`, `SCR-0
 - **Core Web Vitals & Perceived Performance Budgets** *(web/client)*: Concrete targets for **LCP** (e.g., <= 2.5 s), **INP** (<= 200 ms), **CLS** (<= 0.1), and streaming TTFT feedback if AI/LLM is in scope.
 
 ### 1.6 Accessibility (a11y) Specification
-Target **WCAG 2.2 AA** minimum:
+Target **WCAG 2.2 AA** minimum (and **European Accessibility Act / EN 301 549** for EU-facing commercial/public products):
 - Color contrast ratios (`>= 4.5:1` body text, `>= 3:1` large text/UI controls).
 - Full keyboard navigation, visible focus rings, logical tab order, skip links.
 - Semantic landmarks, `aria-*` attributes, screen reader announcements (`aria-live`) for dynamic toasts/errors.
