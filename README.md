@@ -12,6 +12,7 @@ Jumping straight from a prompt into application code leads to missing edge cases
 - **Tier 1 — Solo MVP / Prototype (Lean 3-File Layout)**: Combines charter/PRD & user flows (`00-prd-and-flows.md`), single-service architecture/ERD & essential security (`01-architecture-and-security.md`), and testing/CI/roadmap (`02-roadmap-and-ops.md`) without 10-file boilerplate.
 - **Tier 2 — Production App**: Full 7-phase spec suite (`00`–`09`, `adrs/`, `runbooks/`), UX/DX + WCAG 2.2 AA a11y + edge states, concrete P0 API schemas + migrations + caching + multi-tenancy, full testing pyramid (including property tests & AI/LLM evals when applicable), isolated staging/UAT testing grounds, CI/CD + Web/Mobile/Desktop/CLI publishing, and observability/maintenance plans.
 - **Tier 3 — Enterprise / High-Scale / Regulated**: Everything in Tier 2 plus formal SLA/SLO/SLI error budgets, FinOps modeling, STRIDE threat model, compliance controls (GDPR/CCPA/PCI/HIPAA/SOC 2), multi-region IaC, DR (`RPO`/`RTO`), contract/load/security/chaos testing, ADRs, and on-call runbooks.
+- **Built-in Anti-Slop & Grounding Discipline**: Enforces committed domain-authentic Web & Mobile UI/UX craft (modern CSS, native dialogs, mobile touch/hover hygiene, honest dashboards, worst-case Break-UI checks), whole-system architecture rigor (no unprompted microservices or ghost diagram boxes), cybersecurity anti-theater (no `localStorage` JWTs, data-layer authZ/RLS, SSRF blocks, log redaction), and strict repo-grounded spec writing without hallucinated claims.
 
 ---
 
@@ -93,6 +94,8 @@ The agent will load `SKILL.md`, inspect any existing code/`docs/swe/`, review yo
 | [`skills/vibe-swe-kit/references/phase-5-cicd-release-and-ops.md`](./skills/vibe-swe-kit/references/phase-5-cicd-release-and-ops.md) | Testing grounds, CI/CD, rollbacks, Web/Mobile/Desktop/CLI/Extension publishing & SRE ops |
 | [`skills/vibe-swe-kit/references/phase-6-roadmap-and-build-handoff.md`](./skills/vibe-swe-kit/references/phase-6-roadmap-and-build-handoff.md) | Consistency audit, vertical-slice roadmap, `AGENTS.md` handoff & Delta RFC workflow |
 | [`skills/vibe-swe-kit/references/addon-ai-llm-systems.md`](./skills/vibe-swe-kit/references/addon-ai-llm-systems.md) | Optional add-on for LLM prompting, ACL-filtered RAG, OWASP LLM security, evals & FinOps |
+| [`skills/vibe-swe-kit/references/addon-ui-ux-craft-and-anti-slop.md`](./skills/vibe-swe-kit/references/addon-ui-ux-craft-and-anti-slop.md) | Self-contained Web/Mobile UI/UX craft, modern CSS/touch hygiene, honest charts & Break-UI anti-slop |
+| [`skills/vibe-swe-kit/references/addon-system-and-security-anti-slop.md`](./skills/vibe-swe-kit/references/addon-system-and-security-anti-slop.md) | Section-scoped grounding, architecture rigor, cybersecurity anti-theater & Phase 6 audit gate |
 | [`skills/vibe-swe-kit/references/templates-index.md`](./skills/vibe-swe-kit/references/templates-index.md) | Reusable ADR, Runbook, Blameless Postmortem, Go/No-Go & Incremental RFC templates |
 
 ---

@@ -12,7 +12,7 @@ Thanks for wanting to improve **Vibe SWE Kit**! Every proposed change is submitt
 
 ## Skill Authoring Standards
 
-- **Respect Progressive Disclosure**: Keep `skills/vibe-swe-kit/SKILL.md` concise. Put detailed checklists, matrices, and templates inside `skills/vibe-swe-kit/references/`.
+- **Respect Progressive Disclosure**: Keep `skills/vibe-swe-kit/SKILL.md` concise (`<= 140` lines). Put detailed checklists, matrices, and templates inside `skills/vibe-swe-kit/references/` (CI enforces `<= 140` lines per phase/add-on reference and `<= 180` lines for `templates-index.md`).
 - **Valid Frontmatter & Links**: Preserve valid YAML frontmatter (`name`, `description`) in `SKILL.md`, and verify every relative link (`./references/...`) resolves to an exact file path.
 - **Valid Mermaid Syntax**: Use supported Mermaid types (`flowchart`, `sequenceDiagram`, `erDiagram`, `stateDiagram-v2`, `classDiagram`), quote `flowchart` labels with special characters, and keep `erDiagram` attribute types single-token.
 - **Concrete & Actionable**: Avoid generic filler or repeating basic coding knowledge the agent already knows. Focus on real-world SWE checkpoints, concrete tools, edge cases, and verification gates.
