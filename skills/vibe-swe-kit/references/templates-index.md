@@ -1,6 +1,6 @@
 # Vibe SWE Kit — Reusable Operational Templates
 
-Use these compact templates during Phases 2–6 to keep `docs/swe/` artifacts standardized and actionable.
+Use these compact templates during Phases 2–6 and Delta / RFC runs to keep `docs/swe/` artifacts standardized and actionable.
 
 ---
 
@@ -61,7 +61,7 @@ What do users or internal systems experience when this triggers?
 
 ---
 
-## 3. Blameless Incident Postmortem
+## 3. Blameless Incident Postmortem (`docs/swe/postmortems/YYYY-MM-DD-<slug>.md`)
 
 ```markdown
 # Postmortem: <Incident Title> (YYYY-MM-DD)
@@ -89,16 +89,47 @@ Focus on system, process, and tooling gaps—never blame individuals.
 
 ---
 
-## 4. Pre-Release Go / No-Go Checklist
+## 4. Pre-Release Go / No-Go Checklist (`docs/swe/releases/vX.Y.Z-checklist.md`)
 
 ```markdown
 # Release Checklist: vX.Y.Z (<Environment / Platform>)
 
 - [ ] **Specs & Changelog:** `docs/swe/` updated; release notes & SemVer tag prepared.
-- [ ] **CI Quality Gates:** Lint, typecheck, unit tests, and integration/API tests green.
+- [ ] **CI Quality Gates:** Lint, typecheck, unit/property tests, and integration/isolation tests green.
 - [ ] **Migrations:** Schema migrations tested on Staging; backward-compatible (expand-and-contract); DB backup snapshot verified.
 - [ ] **Staging Verification:** Automated E2E + smoke suite green on Staging Testing Ground; manual UAT sign-off recorded.
 - [ ] **Security & Privacy:** SCA/SAST scans clear of critical vulnerabilities; no secrets in bundle/repo; store privacy manifests/labels current.
-- [ ] **Mobile Store Specifics (if applicable):** Signed `.aab`/`.ipa` tested via Play Internal/Closed track or TestFlight; staged rollout % configured; force-update config verified.
+- [ ] **Mobile / Desktop Specifics (if applicable):** Signed `.aab`/`.ipa`/desktop artifact tested on pre-prod track; staged rollout % configured; IAP/deletion/force-update rules verified.
 - [ ] **Observability & Rollback:** Alerts active; rollback command / traffic switch / feature-flag kill switch tested and ready.
+```
+
+---
+
+## 5. Incremental Change RFC (`docs/swe/rfcs/RFC-NNN-<slug>.md`)
+
+*(Use in Brownfield / Delta Mode for major new features or post-launch changes without rewriting the entire `docs/swe/` suite.)*
+
+```markdown
+# RFC-NNN: <Feature or Change Title>
+
+- **Status:** Draft | In Review | Approved | Implemented
+- **Date:** YYYY-MM-DD
+- **Linked Specs:** FR-XX, NFR-XX, API-XX, ADR-XXX
+
+## Problem & Scope
+- **Goal:** What user/system problem does this change solve?
+- **Non-Goals:** What is explicitly out of scope?
+
+## As-Is Baseline vs. Proposed Design
+- **Current Behavior:** Summary of existing code/schema/API behavior inspected in repo.
+- **Proposed Changes:** UI/DX surfaces (`SCR-*`), endpoints (`API-*`), schema migrations (expand-and-contract), and domain invariants.
+
+## Security, Multi-Tenancy & Reliability Impact
+- AuthZ / BOLA / `tenant_id` scoping changes, rate limits, AI/LLM guardrails (if applicable), and failure/rollback behavior.
+
+## Verification & Rollout Plan
+- Unit/property, integration, E2E/eval tests to add, feature flag / canary rollout, and metrics/alerts to watch.
+
+## Affected `docs/swe/` Docs to Update
+- [ ] List exact files (`00-*`, `02-*`, `04-*`, `09-*`, etc.) to keep in sync upon approval.
 ```
