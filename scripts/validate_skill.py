@@ -138,28 +138,35 @@ def self_test_docs_validator(errors: list[str]) -> None:
             encoding="utf-8",
         )
         (valid_dir / "rfcs" / "RFC-001-triage.md").write_text(
-            "# RFC-001: AI Triage\n\n- **Status:** Approved\n- **Linked Specs:** FR-01, API-01, ADR-001\n",
+            "# RFC-001: AI Triage\n\n- **Status:** Approved\n- **Linked Specs:** FR-01, API-01, ADR-001\n\n"
+            "## Impacted Existing Specs\n\n| Existing ID | Change |\n| :--- | :--- |\n| FR-01 | Extend notes |\n\n"
+            "## Net-New Requirements\n\n| ID | Title |\n| :--- | :--- |\n| FR-02 | AI triage summary |\n\n"
+            "### API-02: POST /api/v1/triage\n",
             encoding="utf-8",
         )
         (valid_dir / "00-project-charter-and-prd.md").write_text(
             "# PRD\n\nUses RFC-9457 error responses.\n\n"
             "| ID | Title |\n| :--- | :--- |\n| FR-01 | Login |\n\n"
+            "### Release Priority\n\n| Requirement | Release |\n| :--- | :--- |\n| FR-01 | v1.0 |\n\n"
             "## Open Questions & Assumptions\n\n### Backend\n\nPending vendor TBD.\n\n"
             "| ID | Q | Area | Default | Owner | Status |\n"
             "| :--- | :--- | :--- | :--- | :--- | :--- |\n"
-            "| OQ-01 | Region? | Infra | us-east-1 | Lead | Open |\n",
+            "| OQ-01 | Region? | Infra | us-east-1 | Lead | Open |\n"
+            "| OQ-03 | Billing? | FinOps | Stripe | PM | Resolved (was blocker) |\n",
             encoding="utf-8",
         )
         (valid_dir / "02-system-and-data-architecture.md").write_text(
             "# Arch\n\nSee [ADR-001](adrs/ADR-001-postgres.md).\n\n"
             "| API-ID | Path |\n| :--- | :--- |\n| API-01 | POST /login (FR-01) |\n\n"
-            "```mermaid\nflowchart TB\n  API[\"Gateway (HTTPS)\"] --> DB[(Postgres)]\n```\n\n"
+            "```mermaid\nflowchart TB\n  API[\"Gateway (HTTPS)\"] --> DB[(Postgres)]\n  A>Flag] --> API\n```\n\n"
             "```mermaid\nsequenceDiagram\n  Client->>API: Login#59; token\n```\n\n"
             "```mermaid\nerDiagram\n  USER {\n    uuid id PK\n    varchar(255) email\n  }\n```\n",
             encoding="utf-8",
         )
         (valid_dir / "06-qa-and-testing-strategy.md").write_text(
-            "# QA\n\n| Linked FR | Test |\n| :--- | :--- |\n| FR-01 | Unit + API login test (RFC-001) |\n",
+            "# QA\n\n| Linked FR | Test |\n| :--- | :--- |\n"
+            "| FR-01 | Unit + API login test (RFC-001) |\n"
+            "| FR-02 | Eval gate for API-02 |\n",
             encoding="utf-8",
         )
         (valid_dir / "STATUS.md").write_text(
@@ -175,13 +182,17 @@ def self_test_docs_validator(errors: list[str]) -> None:
             errors.append(f"validate_docs.py self-test failed on valid fixture: {res_ok.stderr.strip()}")
 
         broken_dir = tmp_path / "broken"
-        broken_dir.mkdir()
+        (broken_dir / "rfcs").mkdir(parents=True)
         (broken_dir / "00-project-charter-and-prd.md").write_text(
             "# PRD\n\n| ID | Title |\n| :--- | :--- |\n| FR-01 | One |\n| FR-01 | Dup |\n\n"
             "Pending TBD item.\n\n"
             "## Open Questions & Assumptions\n\n| ID | Q | Area | Default | Owner | Status |\n"
             "| :--- | :--- | :--- | :--- | :--- | :--- |\n"
             "| OQ-02 | Billing? | FinOps | Stripe | PM | Blocker |\n",
+            encoding="utf-8",
+        )
+        (broken_dir / "rfcs" / "RFC-001-conflict.md").write_text(
+            "# RFC-001: Conflicting Meaning\n\n### FR-01: Redefine Login\n",
             encoding="utf-8",
         )
         (broken_dir / "02-system-and-data-architecture.md").write_text(
@@ -201,6 +212,7 @@ def self_test_docs_validator(errors: list[str]) -> None:
         else:
             for expected in (
                 "Duplicate definition for FR-01",
+                "rfcs/RFC-001-conflict.md:3",
                 "Dangling reference to undefined API-99",
                 "OQ-02 is marked 'Blocker'",
                 "unquoted special character in flowchart label",

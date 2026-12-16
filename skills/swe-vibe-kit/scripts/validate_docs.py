@@ -46,6 +46,48 @@ SPECIAL_LABEL_CHARS = set("():/{}[]")
 BRACKET_PAIRS = {"[": "]", "(": ")", "{": "}"}
 CLOSING_BRACKETS = {"]", ")", "}"}
 
+SECONDARY_SECTION_KEYWORDS = (
+    "priority",
+    "release",
+    "matrix",
+    "traceability",
+    "summary",
+    "roadmap",
+    "milestone",
+)
+PRIMARY_COL0_HEADERS = {
+    "id",
+    "fr-id",
+    "fr id",
+    "nfr-id",
+    "nfr id",
+    "rsk-id",
+    "rsk id",
+    "oq-id",
+    "oq id",
+    "scr-id",
+    "scr id",
+    "screen id",
+    "api-id",
+    "api id",
+    "t-id",
+    "task id",
+    "req id",
+    "requirement id",
+    "risk id",
+}
+RESOLVED_STATUSES = {
+    "resolved",
+    "closed",
+    "done",
+    "approved",
+    "approved default",
+    "accepted",
+    "deferred",
+    "wontfix",
+    "n/a",
+}
+
 
 def strip_quotes_and_pipes(line: str) -> str:
     """Replace double-quoted strings and |edge labels| with spaces for bracket checking."""
@@ -76,8 +118,9 @@ def check_flowchart_line(rel_display: str, ln_no: int, line: str, errors: list[s
     if s.startswith(("subgraph ", "end", "style ", "classDef ", "class ", "linkStyle ", "direction ", "click ")):
         return
 
-    # 1. Check balanced brackets outside quotes and |edge labels|
+    # 1. Check balanced brackets outside quotes, |edge labels|, and asymmetric A>Flag] shapes
     cleaned = strip_quotes_and_pipes(s)
+    cleaned = re.sub(r"\b([A-Za-z0-9_]+)>([^\]\n]*)\]", r"\1 \2 ", cleaned)
     stack: list[str] = []
     for ch in cleaned:
         if ch in BRACKET_PAIRS:
@@ -109,6 +152,25 @@ def check_flowchart_line(rel_display: str, ln_no: int, line: str, errors: list[s
         if in_quote or in_pipe:
             i += 1
             continue
+
+        if ch == ">" and i > 0 and re.match(r"[A-Za-z0-9_]", s[i - 1]):
+            end_pos = -1
+            q = False
+            for j in range(i + 1, n):
+                if s[j] == '"':
+                    q = not q
+                elif not q and s[j] == "]":
+                    end_pos = j
+                    break
+            if end_pos != -1:
+                inner = s[i + 1 : end_pos].strip()
+                if inner and not (inner.startswith('"') and inner.endswith('"')):
+                    if any(bad in inner for bad in SPECIAL_LABEL_CHARS):
+                        errors.append(
+                            f"{rel_display}:{ln_no}: unquoted special character in flowchart label '>{inner}]'."
+                        )
+                i = end_pos + 1
+                continue
 
         if ch in ("[", "(", "{") and i > 0 and re.match(r"[A-Za-z0-9_.:-]", s[i - 1]):
             matched = False
@@ -215,8 +277,14 @@ def check_mermaid_block(
             check_flowchart_line(rel_display, ln_no, ln, errors)
 
 
+def is_rfc_file(path: Path, docs_dir: Path) -> bool:
+    """Return True if path lives in rfcs/ or is named RFC-NNN-*.md."""
+    rel = path.relative_to(docs_dir).as_posix()
+    return rel.startswith("rfcs/") or bool(re.match(r"^RFC-\d{3}\b", path.stem))
+
+
 def is_owner_file(prefix: str, path: Path, docs_dir: Path, in_open_questions: bool) -> bool:
-    """Return True if this file/section is the canonical definition home for prefix."""
+    """Return True if this core file/section is the canonical definition home for prefix."""
     rel = path.relative_to(docs_dir).as_posix()
     name = path.name
     if prefix in ("FR", "NFR", "RSK"):
@@ -230,10 +298,42 @@ def is_owner_file(prefix: str, path: Path, docs_dir: Path, in_open_questions: bo
     if prefix == "ADR":
         return rel.startswith("adrs/") or bool(re.match(r"^ADR-\d{3}\b", path.stem))
     if prefix == "RFC":
-        return rel.startswith("rfcs/") or bool(re.match(r"^RFC-\d{3}\b", path.stem))
+        return is_rfc_file(path, docs_dir)
     if prefix == "OQ":
         return in_open_questions and name != "STATUS.md"
     return False
+
+
+def is_primary_table_def(table_col0: str, heading_title: str) -> bool:
+    """Avoid treating secondary summary/priority tables in PRDs as duplicate ID definitions."""
+    if any(kw in heading_title for kw in SECONDARY_SECTION_KEYWORDS):
+        return False
+    if not table_col0:
+        return True
+    norm = re.sub(r"\(.*?\)", "", table_col0).replace("*", "").replace("`", "").strip().lower()
+    return norm in PRIMARY_COL0_HEADERS
+
+
+def check_oq_row(rel_display: str, lineno: int, candidate_id: str, stripped_line: str, errors: list[str]) -> None:
+    """Validate Open Questions table row status and Recommended Default."""
+    cells = [c.strip() for c in stripped_line.strip("|").split("|")]
+    if len(cells) < 6:
+        return
+    default_val = cells[3].lower()
+    raw_status = cells[-1]
+    status_lower = raw_status.lower()
+    primary_status = re.split(r"[(\[:—–-]", status_lower, maxsplit=1)[0].strip()
+
+    if primary_status in RESOLVED_STATUSES:
+        return
+    if primary_status in ("blocker", "blocked") or "blocker" in status_lower:
+        errors.append(
+            f"{rel_display}:{lineno}: {candidate_id} is marked '{raw_status}' and must be resolved before Phase 6."
+        )
+    elif primary_status == "open" and default_val in ("", "-", "tbd", "n/a", "none"):
+        errors.append(
+            f"{rel_display}:{lineno}: {candidate_id} is {raw_status} without a Recommended Default."
+        )
 
 
 def validate_docs_dir(docs_dir: Path) -> list[str]:
@@ -248,10 +348,12 @@ def validate_docs_dir(docs_dir: Path) -> list[str]:
 
     defined_ids: dict[str, list[str]] = {}
     referenced_ids: dict[str, list[str]] = {}
+    rfc_candidates: list[tuple[str, bool, str, int, str, bool]] = []
 
     for path in md_files:
         rel_display = path.relative_to(docs_dir).as_posix()
         lines = path.read_text(encoding="utf-8").splitlines()
+        in_rfc = is_rfc_file(path, docs_dir)
 
         file_defined_id: str | None = None
         file_match = FILE_ID_RE.match(path.stem)
@@ -269,6 +371,9 @@ def validate_docs_dir(docs_dir: Path) -> list[str]:
         fence_start = 0
         mermaid_lines: list[str] = []
         oq_heading_level: int | None = None
+        current_heading = ""
+        in_table = False
+        table_col0 = ""
 
         for lineno, line in enumerate(lines, start=1):
             stripped = line.lstrip()
@@ -282,18 +387,35 @@ def validate_docs_dir(docs_dir: Path) -> list[str]:
                     fence_lang = fence_match.group(2).strip().split()[0].lower() if fence_match.group(2).strip() else ""
                     fence_start = lineno
                     mermaid_lines = []
+                    in_table = False
+                    table_col0 = ""
                     continue
 
                 h_lvl_match = re.match(r"^(#{1,6})\s+(.*)$", stripped)
                 if h_lvl_match:
                     lvl = len(h_lvl_match.group(1))
-                    heading_title = h_lvl_match.group(2).lower()
-                    if "open questions" in heading_title:
+                    current_heading = h_lvl_match.group(2).lower()
+                    if "open questions" in current_heading:
                         oq_heading_level = lvl
                     elif oq_heading_level is not None and lvl <= oq_heading_level:
                         oq_heading_level = None
 
                 in_open_questions = oq_heading_level is not None
+
+                is_table_line = stripped.startswith("|")
+                is_table_header_row = False
+                is_table_sep_row = False
+                if is_table_line:
+                    if not in_table:
+                        in_table = True
+                        is_table_header_row = True
+                        first_cell = stripped.strip("|").split("|", 1)[0]
+                        table_col0 = first_cell.strip()
+                    elif re.match(r"^\|\s*:?-{2,}", stripped):
+                        is_table_sep_row = True
+                else:
+                    in_table = False
+                    table_col0 = ""
 
                 for match in LINK_RE.finditer(line):
                     raw_target = match.group(1).strip().split()[0]
@@ -307,31 +429,31 @@ def validate_docs_dir(docs_dir: Path) -> list[str]:
                     if TBD_RE.search(line):
                         errors.append(f"{rel_display}:{lineno}: unresolved TBD/TODO outside Open Questions.")
 
-                is_table_header = bool(re.match(r"^\|\s*(?:Task ID|Screen ID|API-ID|RSK-ID|OQ-ID)\b", stripped))
-                if not is_table_header and "..." not in line:
+                is_legacy_header = bool(re.match(r"^\|\s*(?:Task ID|Screen ID|API-ID|RSK-ID|OQ-ID)\b", stripped))
+                if not is_table_header_row and not is_table_sep_row and not is_legacy_header and "..." not in line:
                     def_id: str | None = None
                     t_match = TABLE_DEF_RE.match(stripped)
                     h_match = HEADING_OR_BULLET_DEF_RE.match(stripped)
                     candidate_id = t_match.group(1) if t_match else (h_match.group(1) if h_match else None)
+
                     if candidate_id:
                         prefix = candidate_id.split("-", 1)[0]
-                        if is_owner_file(prefix, path, docs_dir, in_open_questions):
-                            if candidate_id != file_defined_id:
-                                def_id = candidate_id
-                                defined_ids.setdefault(def_id, []).append(f"{rel_display}:{lineno}")
-                            if candidate_id.startswith("OQ-") and t_match:
-                                cells = [c.strip() for c in stripped.strip("|").split("|")]
-                                if len(cells) >= 6:
-                                    default_val = cells[3].lower()
-                                    status_val = cells[-1].lower()
-                                    if "blocker" in status_val:
-                                        errors.append(
-                                            f"{rel_display}:{lineno}: {candidate_id} is marked '{cells[-1]}' and must be resolved before Phase 6."
-                                        )
-                                    elif "open" in status_val and default_val in ("", "-", "tbd", "n/a", "none"):
-                                        errors.append(
-                                            f"{rel_display}:{lineno}: {candidate_id} is {cells[-1]} without a Recommended Default."
-                                        )
+                        if in_rfc and candidate_id != file_defined_id:
+                            is_heading_def = bool(h_match) and not t_match
+                            if prefix == "OQ" and in_open_questions and t_match:
+                                check_oq_row(rel_display, lineno, candidate_id, stripped, errors)
+                            rfc_candidates.append(
+                                (candidate_id, is_heading_def, rel_display, lineno, stripped, in_open_questions)
+                            )
+                            def_id = candidate_id
+                        elif is_owner_file(prefix, path, docs_dir, in_open_questions):
+                            allow_table = not t_match or is_primary_table_def(table_col0, current_heading)
+                            if allow_table:
+                                if candidate_id != file_defined_id:
+                                    def_id = candidate_id
+                                    defined_ids.setdefault(def_id, []).append(f"{rel_display}:{lineno}")
+                                if candidate_id.startswith("OQ-") and t_match:
+                                    check_oq_row(rel_display, lineno, candidate_id, stripped, errors)
 
                     for id_match in CANONICAL_ID_RE.finditer(line):
                         cid = id_match.group(1)
@@ -353,6 +475,21 @@ def validate_docs_dir(docs_dir: Path) -> list[str]:
 
         if in_fence:
             errors.append(f"{rel_display}:{fence_start}: unclosed code fence.")
+
+    # Pass 2: resolve Delta RFC ID additions vs. references vs. clashes
+    core_defined_keys = set(defined_ids.keys())
+    for cid, is_heading_def, rel_display, lineno, _stripped, in_oq in rfc_candidates:
+        prefix = cid.split("-", 1)[0]
+        if prefix == "OQ" and not in_oq:
+            referenced_ids.setdefault(cid, []).append(f"{rel_display}:{lineno}")
+            continue
+        if cid in core_defined_keys:
+            if is_heading_def:
+                defined_ids.setdefault(cid, []).append(f"{rel_display}:{lineno}")
+            else:
+                referenced_ids.setdefault(cid, []).append(f"{rel_display}:{lineno}")
+        else:
+            defined_ids.setdefault(cid, []).append(f"{rel_display}:{lineno}")
 
     for cid, locs in sorted(defined_ids.items()):
         if len(locs) > 1:
