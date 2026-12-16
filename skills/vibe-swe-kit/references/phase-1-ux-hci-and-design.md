@@ -3,6 +3,7 @@
 **Output file:** `docs/swe/01-ux-hci-and-design.md` *(Tier 1 Lean Layout: append to `docs/swe/00-prd-and-flows.md`)*
 
 > **Headless / API / CLI / SDK Adaptation**: If the product has no GUI (pure API, CLI tool, SDK, or background service), mark visual UI subsections `N/A — headless interface` and replace Sections 1.4–1.6 with **Developer Experience (DX) & Interface Ergonomics**: command/endpoint taxonomy, flags/inputs, exit codes or error payloads, quickstart flow, help/docs discoverability, and `SCR-01 (DX)` IDs so every P0 `FR-*` still traces to a concrete surface.
+> **UI/UX Anti-Slop (Web & Mobile UI)**: Whenever a Web or Mobile UI is in scope, load [UI/UX Craft & Anti-Slop](./addon-ui-ux-craft-and-anti-slop.md) to enforce a committed visual direction, modern CSS/mobile ergonomics, honest dashboards, and worst-case Break-UI checks.
 
 ## 1. Document Outline (`01-ux-hci-and-design.md`)
 
@@ -70,4 +71,5 @@ Every major screen/component must explicitly define behavior for:
 - [ ] Every `P0` functional requirement maps to at least one `SCR-*` screen or headless DX surface and user journey.
 - [ ] Failure/recovery paths and edge-case UI states (empty, loading, error, offline, destructive undo) are defined.
 - [ ] Accessibility (WCAG 2.2 AA) and responsive/Web Vitals/platform ergonomics are addressed concretely.
+- [ ] If Web/Mobile UI is in scope, committed anti-slop direction, honest data viz, and worst-case Break-UI coverage are defined.
 - [ ] Navigation map uses valid Mermaid syntax and unresolved decisions use `OQ-*` IDs.

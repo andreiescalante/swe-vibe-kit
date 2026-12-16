@@ -18,6 +18,7 @@ Before generating the implementation roadmap or writing application code, **re-r
 6. **Requirements ↔ QA**: Every `FR-*` and `NFR-*` has a corresponding verification method (Unit/Property, API/Integration, Web/Mobile/Desktop E2E, Evals, Load, Security, or Manual UAT).
 7. **Architecture ↔ CI/CD & Ops**: Migrations use expand-and-contract; staging mirrors prod; backups/alerts/runbooks cover every stateful datastore and critical worker.
 8. **Open Questions Check**: Audit every `OQ-*` table across all `docs/swe/` files—every blocker must be resolved by the user or explicitly assigned an approved default.
+9. **Anti-Slop Audit Gate**: Run the 6-check gate in [System & Security Anti-Slop](./addon-system-and-security-anti-slop.md) Section **E** (and [UI/UX Craft & Anti-Slop](./addon-ui-ux-craft-and-anti-slop.md) if UI is in scope).
 
 Record the audit results in a `Consistency Audit Summary` table at the top of `09-implementation-roadmap.md` (or `02-roadmap-and-ops.md` for Tier 1).
 
@@ -61,7 +62,7 @@ Define how implementation proceeds after the user approves the roadmap:
 - **Tier 3**: Parallel workstream dependency graph, explicit security/compliance sign-off gates per milestone, staged rollout & game-day verification tasks.
 
 **Phase 6 Exit Checklist:**
-- [ ] All `docs/swe/` files were re-read and audited with zero unresolved blockers or unapproved `OQ-*` items.
+- [ ] All `docs/swe/` files were re-read and audited with zero unresolved blockers, unapproved `OQ-*` items, or Anti-Slop Gate failures.
 - [ ] Roadmap delivers a Working Skeleton + CI/CD + Staging Testing Ground in Milestone 0.
 - [ ] Every atomic `T-*` task links back to spec IDs and specifies an objective verification step.
 - [ ] Ready for user approval to generate `AGENTS.md` and begin Milestone 0 implementation.

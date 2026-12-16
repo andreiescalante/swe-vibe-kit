@@ -36,6 +36,8 @@
 
 ## Part B: `06-qa-and-testing-strategy.md`
 
+> **QA & UI Anti-Slop**: Apply [System & Security Anti-Slop](./addon-system-and-security-anti-slop.md) Section **D** for negative security/abuse & failure-mode tests, and [UI/UX Craft & Anti-Slop](./addon-ui-ux-craft-and-anti-slop.md) (Break-UI & visual review) when UI is in scope.
+
 ### 1. Testing Pyramid & Quality Gates
 Include a Mermaid `flowchart` or summary table showing test layers, ownership, trigger cadence (pre-commit / every PR / staging deploy / nightly), and target execution budgets:
 - **Unit & Property Tests (~60–70%)** → fast, isolated, runs on every save & PR.

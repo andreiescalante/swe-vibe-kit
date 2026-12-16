@@ -9,6 +9,8 @@
 
 ## Part A: `02-system-and-data-architecture.md`
 
+> **Architecture Anti-Slop**: Apply [System & Security Anti-Slop](./addon-system-and-security-anti-slop.md) Sections **A–B** to keep specs grounded (`[ASSUMPTION]` for unverified facts), avoid premature distributed complexity, eliminate ghost diagram boxes, and enforce server-authoritative rules.
+
 ### 1. System Architecture Diagrams (C4 Style in Mermaid)
 Provide at minimum:
 - **C4 Context Diagram** (`flowchart TB`): Users, external systems (auth, payments, email, AI, storage), and the system boundary.

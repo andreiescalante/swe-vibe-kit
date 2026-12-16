@@ -12,7 +12,9 @@ SKILL_DIR = ROOT / "skills" / "vibe-swe-kit"
 SKILL_MD = SKILL_DIR / "SKILL.md"
 REFS_DIR = SKILL_DIR / "references"
 
-MAX_SKILL_LINES = 160
+MAX_SKILL_LINES = 140
+MAX_REF_LINES = 140
+MAX_TEMPLATES_LINES = 180
 ALLOWED_MERMAID_TYPES = (
     "flowchart",
     "sequenceDiagram",
@@ -164,7 +166,18 @@ def main() -> int:
             skill_links = resolved
 
     ref_files = sorted(REFS_DIR.glob("*.md"))
+    max_ref_seen = 0
+    max_ref_name = ""
     for ref_file in ref_files:
+        ref_lines = len(ref_file.read_text(encoding="utf-8").splitlines())
+        ref_limit = MAX_TEMPLATES_LINES if ref_file.name == "templates-index.md" else MAX_REF_LINES
+        if ref_lines > ref_limit:
+            errors.append(
+                f"{ref_file.relative_to(ROOT).as_posix()}: {ref_lines} lines exceeds anti-bloat limit of {ref_limit}."
+            )
+        if ref_lines > max_ref_seen:
+            max_ref_seen = ref_lines
+            max_ref_name = ref_file.name
         if ref_file.resolve() not in skill_links:
             errors.append(
                 f"Orphaned reference file not linked from SKILL.md: {ref_file.relative_to(ROOT).as_posix()}"
@@ -178,7 +191,8 @@ def main() -> int:
 
     print(
         f"Vibe SWE Kit validation PASSED: {len(md_files)} markdown files checked, "
-        f"{len(ref_files)} references linked, SKILL.md is {skill_line_count}/{MAX_SKILL_LINES} lines."
+        f"{len(ref_files)} references linked, SKILL.md is {skill_line_count}/{MAX_SKILL_LINES} lines, "
+        f"largest reference is {max_ref_name} ({max_ref_seen} lines)."
     )
     return 0
 

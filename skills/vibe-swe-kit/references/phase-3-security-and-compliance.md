@@ -2,6 +2,8 @@
 
 **Output file:** `docs/swe/04-security-privacy-and-compliance.md` *(Tier 1 Lean Layout: append to `docs/swe/01-architecture-and-security.md`)*
 
+> **Security Anti-Slop**: Apply [System & Security Anti-Slop](./addon-system-and-security-anti-slop.md) Section **C** to kill security theater (no `localStorage` JWTs, data-layer authZ + mass-assignment allowlists, SSRF IP/DNS blocking, and explicit log redaction).
+
 ## 1. Document Outline (`04-security-privacy-and-compliance.md`)
 
 ### 1.1 Threat Modeling (STRIDE) & Trust Boundaries

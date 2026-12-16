@@ -25,6 +25,7 @@ Vibe SWE Kit turns a raw idea (or brownfield feature scope) into a production-gr
 4. **No Silent `TBD`s**: Every phase doc must include `## Open Questions & Assumptions` (or `None`) recording unresolved decisions with globally unique `OQ-01`, `OQ-02`, ... IDs and recommended defaults, audited in Phase 6.
 5. **Progressive Disclosure**: Read **only** the reference guide for the active phase (plus optional add-ons when applicable) rather than loading every reference file at once.
 6. **Context Hygiene & Re-Read Grounding**: Before starting a phase (or resuming in a new session), re-read existing `docs/swe/` specs—and existing codebase files on brownfield repos—as the source of truth rather than relying on memory. Prefer concrete tables, schemas, and numbers over generic textbook prose.
+7. **Anti-Slop & Grounding**: Reject generic AI UI defaults, premature distributed architecture, and security theater; verify facts from the repo or mark `[ASSUMPTION]`; bind non-trivial claims to `mechanism -> numeric bound -> test`; never assume third-party skills or MCP servers are installed.
 
 ---
 
@@ -72,7 +73,7 @@ Vibe SWE Kit turns a raw idea (or brownfield feature scope) into a production-gr
 
 ## Phase Routing & Execution Flow
 
-Execute phases in order. Load **only** the reference guide for the active phase:
+Execute phases in order. Load **only** the reference guide for the active phase plus the single relevant add-on section when applicable—never all references at once:
 
 | Phase | Focus | Reference Guide | Outputs Written |
 | :--- | :--- | :--- | :--- |
@@ -85,6 +86,8 @@ Execute phases in order. Load **only** the reference guide for the active phase:
 | **Phase 6** | Consistency Audit, Roadmap & Build Handoff | [Phase 6: Roadmap & Build Handoff](./references/phase-6-roadmap-and-build-handoff.md) | `09-*`, `AGENTS.md` (handoff) |
 | **Templates** | Reusable ADRs, Runbooks, Postmortems, RFCs | [Templates Index](./references/templates-index.md) | Used across Phases 2–6 & Delta |
 | **AI/LLM Add-On** | *(Optional)* LLMs, RAG, Evals & Guardrails | [AI/LLM Add-On](./references/addon-ai-llm-systems.md) | Augments Phases 2–5 when in scope |
+| **UI/UX Craft & Anti-Slop** | *(Auto when UI in scope)* Modern Web/Mobile craft, anti-slop & Break-UI | [UI/UX Craft & Anti-Slop](./references/addon-ui-ux-craft-and-anti-slop.md) | Augments Phases 1, 4 & 6 |
+| **System & Security Anti-Slop** | *(Section-scoped lens)* Grounding, architecture, security & QA rigor | [System & Security Anti-Slop](./references/addon-system-and-security-anti-slop.md) | Augments Phases 2–4 & 6 |
 
 ---
 
